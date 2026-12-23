@@ -1,0 +1,139 @@
+| 🇺🇸 [en](README.md) | 🇧🇷 [pt-BR](README.pt-BR.md) | 🤖 [ai](README.ai.md) |
+|---|---|---|
+
+# 3. How-to recipes
+
+Step-by-step guides for the most common changes, with the files each one touches.
+
+## Add an organ
+
+1. Add a value to `OrganId` (`Core/Organs/OrganId.cs`). The order is the campaign order.
+2. Add its rules to `OrganCatalog.All`, in the same position.
+3. Add its color to `OrganPalette.Create` in `Rendering/Themes.cs`.
+4. Add `organ.{Id}`, `.story`, `.rule`, `.science` and `guardian.{Guardian.Id}` to every
+   language file.
+5. Run `dotnet test`: the tests check the order, the maps and the texts.
+6. Simulate the difficulty ([below](#tune-the-difficulty)).
+
+`MenuTop` and the row height in `CampaignScene` fit six organs; a seventh needs smaller rows.
+
+## Add an immune cell
+
+1. Add a value to `EnemyKind` and its numbers to `EnemyCatalog`. If an existing
+   `EnemyBehavior` fits, the simulation is ready.
+2. For a new behavior, add a value to `EnemyBehavior` and a method to `ImmuneSystem`.
+3. Give it a color and a **shape** in `Rendering/CellDrawing.cs`. Color alone is not enough:
+   many people cannot tell some colors apart.
+4. Add it to the `Spawns` of some organ and to `Arrivals` in `WaveDirector`.
+5. Write a test in `WorldTests` for what makes it special.
+
+## Create a guardian
+
+Guardians are one line of data:
+
+```csharp
+new GuardianSpec("DustCell", 130f, 70f, 2.5f, new[] { GuardianAttack.Fan, GuardianAttack.Summon })
+```
+
+The values are identifier, health, speed, seconds between attacks and the attack list. For a
+new attack, add a value to `GuardianAttack` and a case to `ImmuneSystem.StartAttack`.
+
+## Add an upgrade
+
+1. Add a value to `UpgradeKind`.
+2. Apply it in `ParasiteStats.From`. If no existing number fits, add one to `ParasiteStats`
+   and use it in `World`.
+3. Add `upgrade.{Kind}` and `upgrade.{Kind}.help` to every language file.
+
+The evolution screen and the survival choices show it automatically.
+
+## Add a screen
+
+1. Create a class in `Scenes/` that derives from `Scene`.
+2. Build a `Menu` in the constructor and implement `Update` and `Draw`.
+3. Open it with `Services.Scenes.Switch(new MyScene(Services))`.
+
+`SurvivalScene` is a good small example.
+
+## Add a text or a language
+
+- **Text:** add the key to all five files in `Content/Lang/` and use `Text.Get("my.key")`, or
+  `Text.Format` for `{0}` placeholders.
+- **Language:** copy `en.json`, translate the values and register the language in
+  `Localization/LanguageCatalog.cs`.
+
+Only Latin-1 characters are in the fonts. Texts vary in length between languages: use
+`Renderer.DrawFitted` for one line and `Renderer.DrawWrapped` for paragraphs.
+
+## Add an option
+
+1. Add the property to `Settings/GameSettings.cs` and check it in `Sanitize`.
+2. Add a method to `Scenes/GameServices.cs` that changes, applies and saves it.
+3. Add a row to `Scenes/OptionsScene.cs` and its text to the language files.
+
+## Add a sound
+
+1. Add a value to `SoundCue` and synthesize it in the `AudioService` constructor.
+2. Play it from `Scenes/RunEffects.cs`, in the handler of the right event.
+
+## Tune the difficulty
+
+Do not tune by feeling alone. `Core/` does not need a window, so a small console program can
+include its files and play hundreds of runs:
+
+```csharp
+var rules = OrganCatalog.Get(OrganId.Heart);
+var world = new World(rules, OrganGenerator.Generate(rules, seed), genome,
+    new InfectionDirector(), new EventBus(), seed);
+var pilot = new AutoPilot(PilotProfile.Average, seed);
+while (world.Phase == RunPhase.Playing)
+{
+    world.Update(1f / 60f, pilot.GetCommand(world, 1f / 60f));
+}
+```
+
+Change **one** number, run the same seeds and compare. The reference results are in
+[chapter 4](../04-campaign/README.md#balance-by-simulation).
+
+## Capture screenshots and video
+
+Both work in Debug and Release builds.
+
+- **F2** saves a PNG to `Pictures/Parasite Shooter/`.
+- **F3** starts and stops an MP4 recording (H.264, 60 fps) in `Videos/Parasite Shooter/`.
+
+If the system has no such folders, they go to the home folder. Captures are always 1280x720,
+without the black bars, whatever the window size. The red dot and the messages are drawn only
+on the window and never appear in captures.
+
+Recording needs [ffmpeg](https://ffmpeg.org) on the `PATH`. On Windows, run
+`winget install Gyan.FFmpeg` and reopen the terminal and the IDE: until then they keep the
+old `PATH`, and F3 says that ffmpeg is missing.
+
+How it works (`Rendering/FrameCapture.cs`): the finished frame is still in the renderer's
+`RenderTarget2D`. The recorder copies it with `GetData` and writes the raw pixels to the
+input of an `ffmpeg` process. Things to know:
+
+- The video is silent, because MonoGame does not expose the mixed audio. Use OBS Studio for a
+  trailer with sound.
+- If ffmpeg falls behind, the game waits. Frames are never dropped, but a slow machine plays
+  slower while recording.
+- Stop with F3 or by closing the window. The debugger's Stop button kills the process and can
+  leave a broken file.
+
+## Publish a release
+
+`scripts/publish.ps1` runs on PowerShell 7 (Windows, Linux or macOS).
+
+1. Change the version in **two** places: `<Version>` in `ParasiteShooter.csproj` and
+   `GameInfo.Version`. The script stops if they disagree.
+2. Run `./scripts/publish.ps1`. It runs the tests, publishes a self-contained build per system
+   (players do not need .NET) and writes the zips and their SHA-256 hashes to
+   `artifacts/release/<version>/`.
+3. Create a tag and attach the zips to a GitHub release.
+
+The default systems are `win-x64` and `linux-x64`; choose others with
+`-Runtimes win-x64, osx-arm64`. Zips made on Windows lose the Unix execute bit, so Linux
+players run `chmod +x ParasiteShooter` once.
+
+Previous: [2. The life of a frame and the simulation](../02-simulation/README.md) · Next: [4. Campaign design](../04-campaign/README.md)

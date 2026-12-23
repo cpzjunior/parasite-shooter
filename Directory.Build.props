@@ -1,0 +1,17 @@
+<Project>
+  <!--
+    Settings shared by every project in this repository (MSBuild imports this file automatically).
+    Keeping them here guarantees the game and the tests follow the same rules.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+
+    <!-- Every 'using' is written explicitly, so each file shows exactly what it depends on. -->
+    <ImplicitUsings>disable</ImplicitUsings>
+
+    <!-- A warning is a bug waiting to happen: the build fails instead. -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,5 @@
+All audio is synthesized at startup; there are no audio files. `Audio/ToneGenerator.cs` creates 16-bit mono PCM at 44,100 Hz from square or triangle oscillators with a linear frequency slide, a 4 ms attack and a linear decay. `Audio/AudioService.cs` maps each `SoundCue` to an effect and stays silent when no audio device exists.
+
+`Scenes/RunEffects.cs` plays cues in response to Core events, blocks repeats of the same cue within 45 ms, pans by horizontal distance to the parasite and varies the pitch of the shot. The `HeartBeat` event fires when a pulse starts pushing; the fuse cue warns of mast cell explosions and guardian dashes.
+
+`Audio/Music/MenuTheme.cs` is an original 16-bar, 92 BPM loop in E minor stored as notes: heartbeat kick and bass, broken chords, a melody on the E minor pentatonic scale (E G A B D), nothing above G5 (MIDI 79), and a middle section without heartbeat. `SongRenderer` renders at 22,050 Hz with envelopes, a 2.5 kHz low-pass filter, wrap-around of ringing notes and peak normalization. `MusicService` fades it out during runs. `MusicTests` enforces range, scale, loop length and peak level.

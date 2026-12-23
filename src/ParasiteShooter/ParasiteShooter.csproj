@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Shared settings (target framework, nullable, warnings as errors...) live in Directory.Build.props. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <RollForward>Major</RollForward>
+    <PublishReadyToRun>false</PublishReadyToRun>
+    <TieredCompilation>false</TieredCompilation>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Icon of the .exe file (Windows Explorer, shortcuts). -->
+    <ApplicationIcon>Icon.ico</ApplicationIcon>
+    <RootNamespace>ParasiteShooter</RootNamespace>
+    <AssemblyName>ParasiteShooter</AssemblyName>
+
+    <!-- Release version: stamped into the .exe/.dll metadata. Keep it in sync with GameInfo.Version. -->
+    <Version>1.0.0</Version>
+    <Product>Parasite Shooter</Product>
+
+    <!--
+      Generates the XML documentation. Combined with TreatWarningsAsErrors, any public type
+      or member without a /// <summary> breaks the build (warning CS1591).
+    -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.6.1" />
+    <PackageReference Include="MonoGame.Content.Builder.Task" Version="3.8.6.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+      Window and taskbar icon. MonoGame looks for resources named exactly "Icon.bmp" and
+      "Icon.ico", so the LogicalName is required (otherwise the default MonoGame icon shows).
+    -->
+    <None Remove="Icon.ico;Icon.bmp" />
+    <EmbeddedResource Include="Icon.ico" LogicalName="Icon.ico" />
+    <EmbeddedResource Include="Icon.bmp" LogicalName="Icon.bmp" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Translations are plain JSON read at runtime, not processed by the content pipeline. -->
+    <None Update="Content\Lang\*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Lets the tests set up exact situations through 'internal' setters. -->
+    <InternalsVisibleTo Include="ParasiteShooter.Tests" />
+  </ItemGroup>
+
+</Project>
