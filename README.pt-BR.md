@@ -30,6 +30,43 @@ que ele foi construído assim.
 - **Nenhum arquivo de imagem ou som:** a arte é feita de círculos e linhas, e todo o áudio é
   sintetizado no código.
 
+## Screenshots
+
+> As capturas mostram o jogo em inglês; troque o idioma em **Opções**.
+
+<table>
+<tr>
+<td align="center"><img src="docs/media/images/infection.png" alt="Infectando uma célula nos intestinos"><br><sub>Infectando uma célula nos intestinos</sub></td>
+<td align="center"><img src="docs/media/images/acid.png" alt="Mastócitos entre poças de ácido"><br><sub>Mastócitos entre poças de ácido</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/media/images/guardian.png" alt="O guardião dos intestinos"><br><sub>O guardião dos intestinos</sub></td>
+<td align="center"><img src="docs/media/images/survival-upgrade.png" alt="Sobrevivência: escolha de uma melhoria"><br><sub>Sobrevivência: escolha de uma melhoria</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/media/images/menu.png" alt="Menu principal"><br><sub>Menu principal</sub></td>
+<td align="center"><img src="docs/media/images/campaign.png" alt="Campanha"><br><sub>Campanha</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/media/images/evolution.png" alt="Evolução"><br><sub>Evolução</sub></td>
+<td align="center"><img src="docs/media/images/result.png" alt="Resultado"><br><sub>Resultado</sub></td>
+</tr>
+</table>
+
+## Vídeos
+
+> **Nota:** os vídeos não têm som. O MonoGame não expõe o áudio mixado, então o gravador do jogo (F3) captura só a imagem.
+
+Clique em uma imagem para abrir o vídeo.
+
+<table>
+<tr>
+<td align="center"><a href="docs/media/videos/video-20261223-210126.mp4"><img src="docs/media/images/video-bloodstream.png" alt="Corrente sanguínea: as primeiras infecções"></a><br><sub>▶ Corrente sanguínea: as primeiras infecções</sub></td>
+<td align="center"><a href="docs/media/videos/video-20261223-210210.mp4"><img src="docs/media/images/video-heart.png" alt="Coração: perseguido por um bando de neutrófilos"></a><br><sub>▶ Coração: perseguido por um bando de neutrófilos</sub></td>
+<td align="center"><a href="docs/media/videos/video-20261223-210306.mp4"><img src="docs/media/images/video-lungs.png" alt="Pulmões: células T e anticorpos"></a><br><sub>▶ Pulmões: células T e anticorpos</sub></td>
+</tr>
+</table>
+
 ## Requisitos
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download)

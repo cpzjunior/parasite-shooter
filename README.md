@@ -29,6 +29,41 @@ why it is built this way.
 - **No image or sound files:** the art is made of circles and lines, and all audio is
   synthesized in code.
 
+## Screenshots
+
+<table>
+<tr>
+<td align="center"><img src="docs/media/images/infection.png" alt="Infecting a cell in the intestines"><br><sub>Infecting a cell in the intestines</sub></td>
+<td align="center"><img src="docs/media/images/acid.png" alt="Mast cells between acid pools"><br><sub>Mast cells between acid pools</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/media/images/guardian.png" alt="The guardian of the intestines"><br><sub>The guardian of the intestines</sub></td>
+<td align="center"><img src="docs/media/images/survival-upgrade.png" alt="Survival: choosing an upgrade"><br><sub>Survival: choosing an upgrade</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/media/images/menu.png" alt="Main menu"><br><sub>Main menu</sub></td>
+<td align="center"><img src="docs/media/images/campaign.png" alt="Campaign"><br><sub>Campaign</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/media/images/evolution.png" alt="Evolution"><br><sub>Evolution</sub></td>
+<td align="center"><img src="docs/media/images/result.png" alt="Result"><br><sub>Result</sub></td>
+</tr>
+</table>
+
+## Videos
+
+> **Note:** the videos have no sound. MonoGame does not expose the mixed audio, so the game's recorder (F3) captures only the picture.
+
+Click an image to open the video.
+
+<table>
+<tr>
+<td align="center"><a href="docs/media/videos/video-20261223-210126.mp4"><img src="docs/media/images/video-bloodstream.png" alt="Bloodstream: the first infections"></a><br><sub>▶ Bloodstream: the first infections</sub></td>
+<td align="center"><a href="docs/media/videos/video-20261223-210210.mp4"><img src="docs/media/images/video-heart.png" alt="Heart: chased by a crowd of neutrophils"></a><br><sub>▶ Heart: chased by a crowd of neutrophils</sub></td>
+<td align="center"><a href="docs/media/videos/video-20261223-210306.mp4"><img src="docs/media/images/video-lungs.png" alt="Lungs: T cells and antibodies"></a><br><sub>▶ Lungs: T cells and antibodies</sub></td>
+</tr>
+</table>
+
 ## Requirements
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download)
