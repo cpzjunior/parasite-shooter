@@ -54,6 +54,25 @@ Um tiro viaja a 640 unidades/s, ou 10,7 unidades por passo. O raio dele é 6. Mo
 vez poderia pular a quina de uma parede, então cada passo é dividido em dois: 5,3 unidades é
 menos que o raio, e nada pode ser pulado. Esse problema se chama *tunneling*.
 
+## Veneno: um motivo para parar de atirar
+
+Sem limite, a melhor estratégia seria segurar o tiro para sempre, e um botão que está sempre
+apertado não é uma decisão. Cada disparo usa 5% do veneno, então a barra cheia dá 20 disparos,
+ou cerca de 5 segundos.
+
+| Situação | O que acontece |
+|---|---|
+| Para de atirar | Após 0,4 s o veneno começa a voltar; do zero ao cheio leva 2 s |
+| Zera | O tiro trava até 30% voltar, cerca de 1 s |
+
+A trava é a parte importante. Se o tiro voltasse na primeira gota, segurar o botão continuaria
+funcionando, só que mais devagar. Munição no chão foi evitada de propósito: um jogador sem
+munição na frente de um guardião não tem mais o que fazer.
+
+`TriggerRhythm` dá a mesma paciência ao modo só teclado e ao piloto automático. Ele descansa
+abaixo de 10% e volta a atirar acima de 75%. Usar dois limites em vez de um se chama
+*histerese*; com um só, o tiro ficaria gaguejando em volta dele.
+
 ## Correntezas
 
 `Current` é uma função pura: entram posição e tempo, sai velocidade. Ela não guarda estado,

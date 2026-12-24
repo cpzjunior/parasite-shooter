@@ -28,6 +28,7 @@ public sealed class RunEffects : IDisposable
     private readonly List<IDisposable> _subscriptions = new();
     private readonly Dictionary<SoundCue, float> _cooldowns = new();
     private float _announcementTime;
+    private bool _explainedVenom;
 
     /// <summary>Starts listening.</summary>
     /// <param name="services">Shared game services.</param>
@@ -41,6 +42,16 @@ public sealed class RunEffects : IDisposable
         _camera = camera;
 
         On<ParasiteFired>(e => Play(SoundCue.Shot, e.Position, Random.Shared.NextSingle() * 0.2f - 0.1f));
+        On<VenomSpent>(e =>
+        {
+            Play(SoundCue.VenomSpent, e.Position);
+            if (!_explainedVenom)
+            {
+                // Once per run: the first time it teaches, the tenth it would only be in the way.
+                _explainedVenom = true;
+                Announce(Text.Get("run.venomSpent"), Text.Get("run.venomSpent.help"));
+            }
+        });
         On<EnemyFired>(e => Play(SoundCue.EnemyShot, e.Position));
         On<FuseLit>(e => Play(SoundCue.Fuse, e.Position));
         On<GuardianWindUp>(e => Play(SoundCue.Fuse, e.Position, -0.5f));

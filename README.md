@@ -19,6 +19,8 @@ why it is built this way.
 - **An immune system based on real biology:** neutrophils chase, antibodies stick to you,
   macrophages absorb punishment, T cells shoot and mast cells explode.
 - **Six guardians:** each organ has a boss with its own body and its own signature attack.
+- **Limited venom:** holding the trigger drains it, and running dry blocks your shots for a
+  moment. Choosing when to shoot matters.
 - **Evolution:** collect biomass and spend it on six upgrades with three levels each.
 - **Survival:** endless waves, one upgrade after each wave, a guardian every five waves and
   a record to beat.
@@ -97,7 +99,9 @@ dotnet test
 2. Stay inside the ring until the cell is infected. Progress is never lost, so retreat when
    you need to. An infected cell also heals you.
 3. When every cell is infected, the guardian comes. Defeat it to conquer the organ.
-4. Spend the biomass on **Evolve**. After a defeat you keep half of what you collected.
+4. Watch the purple bar. It holds 20 volleys and refills when you stop shooting; if it runs
+   dry, you cannot shoot until 30% is back. In keyboard-only mode this rhythm is automatic.
+5. Spend the biomass on **Evolve**. After a defeat you keep half of what you collected.
 
 In Debug builds, **F9** wins the current campaign run and **F10** loses any run
 ([details](docs/04-campaign/README.md#debug-mode)).

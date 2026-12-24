@@ -7,6 +7,10 @@ namespace ParasiteShooter.Core.Events;
 /// <param name="Position">Where.</param>
 public readonly record struct ParasiteFired(Vector2 Position);
 
+/// <summary>The parasite used its last drop of venom and cannot shoot for a moment.</summary>
+/// <param name="Position">Where.</param>
+public readonly record struct VenomSpent(Vector2 Position);
+
 /// <summary>The parasite lost health at once (contact, shot or explosion; acid is continuous and has no event).</summary>
 /// <param name="Position">Where.</param>
 /// <param name="Damage">Health lost.</param>

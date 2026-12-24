@@ -15,7 +15,7 @@ public enum UpgradeKind
     /// <summary>Stronger shots.</summary>
     Venom,
 
-    /// <summary>More shots per second.</summary>
+    /// <summary>More shots per second and faster recovery of venom.</summary>
     Metabolism,
 
     /// <summary>More shots at once.</summary>
@@ -85,16 +85,18 @@ public sealed class Genome
 /// <param name="FireSeconds">Time between shots.</param>
 /// <param name="Projectiles">Shots fired at once.</param>
 /// <param name="MagnetRadius">Distance from which biomass is attracted.</param>
+/// <param name="RechargeSeconds">Time to refill the venom from empty.</param>
 public sealed record ParasiteStats(
     float MaxHealth,
     float Speed,
     float Damage,
     float FireSeconds,
     int Projectiles,
-    float MagnetRadius)
+    float MagnetRadius,
+    float RechargeSeconds)
 {
     /// <summary>A parasite without upgrades.</summary>
-    public static ParasiteStats Base { get; } = new(100f, 230f, 1f, 0.27f, 1, 90f);
+    public static ParasiteStats Base { get; } = new(100f, 230f, 1f, 0.27f, 1, 90f, 2f);
 
     /// <summary>
     /// Applies every level to <see cref="Base"/>. Stats are always recomputed from the genome,
@@ -107,6 +109,7 @@ public sealed record ParasiteStats(
         Speed = Base.Speed * (1f + 0.1f * genome.LevelOf(UpgradeKind.Flagellum)),
         Damage = Base.Damage + 0.45f * genome.LevelOf(UpgradeKind.Venom),
         FireSeconds = Base.FireSeconds * MathF.Pow(0.86f, genome.LevelOf(UpgradeKind.Metabolism)),
+        RechargeSeconds = Base.RechargeSeconds * MathF.Pow(0.86f, genome.LevelOf(UpgradeKind.Metabolism)),
         Projectiles = Base.Projectiles + genome.LevelOf(UpgradeKind.Division),
         MagnetRadius = Base.MagnetRadius + 60f * genome.LevelOf(UpgradeKind.Chemotaxis),
     };

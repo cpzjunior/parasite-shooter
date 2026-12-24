@@ -99,6 +99,9 @@ while (world.Phase == RunPhase.Playing)
 }
 ```
 
+A quantidade de tiros é outra alavanca: `VenomPerVolley`, `RechargeDelaySeconds` e
+`RecoveredVenom` em `Core/Parasite.cs`, e `RechargeSeconds` em `ParasiteStats.Base`.
+
 Mude **um** número, rode as mesmas seeds e compare. Os resultados de referência estão no
 [capítulo 4](../04-campaign/README.pt-BR.md#equilíbrio-por-simulação).
 

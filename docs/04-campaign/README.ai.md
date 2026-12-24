@@ -6,6 +6,6 @@ Economy: upgrade levels cost 40, 90 and 170 (1,800 in total for 6 upgrades x 3 l
 
 Survival: fresh genome, wave size 4 + 2 x wave (60 at most), +15% health and +8% damage per wave, a guardian every 5 waves, one of three upgrades after each wave, 25 health recovered per wave, equal base strength in every organ (`OrganCatalog.ForSurvival`). The record is `CampaignProgress.BestWave` and survives a campaign reset.
 
-Balance reference, 200 simulated campaigns per profile, first-try win percentages as beginner/average/expert: Bloodstream 85/90/96; Heart 63/83/86; Lungs 43/79/84; Intestines 42/76/78; Liver 36/64/76; Brain 21/53/64. Survival median waves: 4/14/24. No campaign got stuck within 12 attempts per organ.
+Balance reference, 60 simulated campaigns per profile, first-try win percentages as beginner/average/expert: Bloodstream 88/92/97; Heart 53/92/85; Lungs 45/67/87; Intestines 40/67/75; Liver 28/60/70; Brain 12/40/58. Survival median waves: 4/11/22. No campaign got stuck within 12 attempts per organ.
 
 Debug builds: F9 wins a campaign run and F10 loses any run through `World.Finish`; Release builds ignore them.

@@ -10,16 +10,36 @@ namespace ParasiteShooter.Core.Controllers;
 /// <param name="AimError">Largest aim error, in radians.</param>
 /// <param name="ReactionSeconds">Time between two decisions.</param>
 /// <param name="Caution">How much it values keeping away from danger (0 to 1).</param>
-public sealed record PilotProfile(float AimError, float ReactionSeconds, float Caution)
+/// <param name="SavesVenom">False to hold the trigger all the time, as beginners do.</param>
+public sealed record PilotProfile(float AimError, float ReactionSeconds, float Caution, bool SavesVenom = true)
 {
     /// <summary>Plays for the first time.</summary>
-    public static PilotProfile Beginner { get; } = new(0.4f, 0.45f, 0.35f);
+    public static PilotProfile Beginner { get; } = new(0.4f, 0.45f, 0.35f, SavesVenom: false);
 
     /// <summary>Knows the rules.</summary>
     public static PilotProfile Average { get; } = new(0.2f, 0.25f, 0.7f);
 
     /// <summary>Plays well, but is not perfect.</summary>
     public static PilotProfile Expert { get; } = new(0.07f, 0.12f, 1f);
+}
+
+/// <summary>
+/// Decides when an automatic trigger rests: it stops before the venom runs dry and starts again
+/// when a good part is back. Two different limits avoid a stutter of single shots.
+/// </summary>
+public sealed class TriggerRhythm
+{
+    private const float RestBelow = 0.1f;
+    private const float ResumeAbove = 0.75f;
+    private bool _isResting;
+
+    /// <summary>True if it is a good moment to shoot.</summary>
+    /// <param name="parasite">The parasite.</param>
+    public bool ShouldFire(Parasite parasite)
+    {
+        _isResting = _isResting ? parasite.Venom < ResumeAbove : parasite.Venom < RestBelow;
+        return !_isResting;
+    }
 }
 
 /// <summary>
@@ -31,6 +51,7 @@ public sealed class AutoPilot : IParasiteController
     private readonly PilotProfile _profile;
     private readonly Random _random;
     private readonly float _side;
+    private readonly TriggerRhythm _trigger = new();
     private FlowField? _path;
     private TargetCell? _cell;
     private ParasiteCommand _command;
@@ -78,7 +99,7 @@ public sealed class AutoPilot : IParasiteController
 
         var error = (_random.NextSingle() * 2f - 1f) * _profile.AimError;
         var aim = Vector2.TransformNormal(target.Position - position, Matrix3x2.CreateRotation(error));
-        return new ParasiteCommand(move, aim, true);
+        return new ParasiteCommand(move, aim, _trigger.ShouldFire(world.Parasite) || !_profile.SavesVenom);
     }
 
     /// <summary>Direction to the next thing to do: infect a cell, circle the guardian or collect biomass.</summary>

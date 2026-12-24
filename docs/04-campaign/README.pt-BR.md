@@ -79,19 +79,19 @@ correnteza e as zonas.
 
 ## Equilíbrio por simulação
 
-`AutoPilot` joga com três perfis que diferem em erro de mira, tempo de reação e cautela. Cada
-perfil jogou 200 campanhas, comprando melhorias quando podia e tentando de novo até 12 vezes.
+`AutoPilot` joga com três perfis que diferem em erro de mira, tempo de reação e cautela. O
+iniciante também segura o tiro o tempo todo e fica sem veneno. Cada perfil jogou 60 campanhas, comprando melhorias quando podia e tentando de novo até 12 vezes.
 A tabela mostra as vitórias na primeira tentativa e, entre parênteses, em todas as tentativas:
 
 | | Iniciante | Médio | Experiente |
 |---|---|---|---|
-| Corrente sanguínea | 85% (84%) | 90% (90%) | 96% (96%) |
-| Coração | 63% (73%) | 83% (85%) | 86% (88%) |
-| Pulmões | 43% (56%) | 79% (82%) | 84% (85%) |
-| Intestinos | 42% (59%) | 76% (79%) | 78% (82%) |
-| Fígado | 36% (46%) | 64% (67%) | 76% (77%) |
-| Cérebro | 21% (34%) | 53% (52%) | 64% (63%) |
-| Sobrevivência: mediana de ondas | 4 | 14 | 24 |
+| Corrente sanguínea | 88% (88%) | 92% (92%) | 97% (97%) |
+| Coração | 53% (68%) | 92% (92%) | 85% (87%) |
+| Pulmões | 45% (50%) | 67% (72%) | 87% (88%) |
+| Intestinos | 40% (52%) | 67% (71%) | 75% (78%) |
+| Fígado | 28% (40%) | 60% (65%) | 70% (73%) |
+| Cérebro | 12% (24%) | 40% (44%) | 58% (55%) |
+| Sobrevivência: mediana de ondas | 4 | 11 | 22 |
 
 Como ler:
 

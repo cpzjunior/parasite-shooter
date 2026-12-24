@@ -29,10 +29,20 @@ public sealed class Parasite
     /// <summary>Speed left inside a neutrophil's net.</summary>
     public const float WebSpeed = 0.5f;
 
+    /// <summary>Part of the venom used by each volley: a full gauge holds 20.</summary>
+    public const float VenomPerVolley = 0.05f;
+
+    /// <summary>Seconds without shooting before the venom starts to come back.</summary>
+    public const float RechargeDelaySeconds = 0.4f;
+
+    /// <summary>After running dry, shooting is blocked until the venom is back at this level.</summary>
+    public const float RecoveredVenom = 0.3f;
+
     /// <summary>How fast the speed reaches its target: higher is snappier.</summary>
     private const float Responsiveness = 14f;
 
     private float _antibodyTimer;
+    private float _rechargeDelay;
 
     /// <summary>Creates a healthy parasite.</summary>
     /// <param name="position">Where it enters.</param>
@@ -74,6 +84,12 @@ public sealed class Parasite
     /// <summary>True while touching acid.</summary>
     public bool IsBurning { get; internal set; }
 
+    /// <summary>Venom left for shooting, from 0 to 1.</summary>
+    public float Venom { get; private set; } = 1f;
+
+    /// <summary>True from the moment the venom runs out until it recovers to <see cref="RecoveredVenom"/>.</summary>
+    public bool IsDry { get; private set; }
+
     /// <summary>Seconds until the next shot is allowed.</summary>
     internal float FireTimer { get; set; }
 
@@ -108,10 +124,43 @@ public sealed class Parasite
 
         Protection = MathF.Max(0f, Protection - deltaSeconds);
         FireTimer = MathF.Max(0f, FireTimer - deltaSeconds);
+        Recharge(deltaSeconds);
         _antibodyTimer = MathF.Max(0f, _antibodyTimer - deltaSeconds);
         if (_antibodyTimer <= 0f)
         {
             Antibodies = 0;
+        }
+    }
+
+    /// <summary>True if a volley can be fired now.</summary>
+    internal bool CanFire => FireTimer <= 0f && !IsDry;
+
+    /// <summary>Pays for one volley.</summary>
+    /// <returns>True if it was the last one.</returns>
+    internal bool SpendVenom()
+    {
+        FireTimer = Stats.FireSeconds;
+        _rechargeDelay = RechargeDelaySeconds;
+        Venom -= VenomPerVolley;
+
+        // Twenty subtractions of 0.05 do not reach exactly zero in floating point.
+        if (Venom < VenomPerVolley / 2f)
+        {
+            Venom = 0f;
+            IsDry = true;
+        }
+
+        return IsDry;
+    }
+
+    /// <summary>Brings the venom back after a pause in the shooting.</summary>
+    private void Recharge(float deltaSeconds)
+    {
+        _rechargeDelay = MathF.Max(0f, _rechargeDelay - deltaSeconds);
+        if (_rechargeDelay <= 0f)
+        {
+            Venom = MathF.Min(1f, Venom + deltaSeconds / Stats.RechargeSeconds);
+            IsDry &= Venom < RecoveredVenom;
         }
     }
 

@@ -97,6 +97,9 @@ while (world.Phase == RunPhase.Playing)
 }
 ```
 
+The amount of shooting is another lever: `VenomPerVolley`, `RechargeDelaySeconds` and
+`RecoveredVenom` in `Core/Parasite.cs`, and `RechargeSeconds` in `ParasiteStats.Base`.
+
 Change **one** number, run the same seeds and compare. The reference results are in
 [chapter 4](../04-campaign/README.md#balance-by-simulation).
 

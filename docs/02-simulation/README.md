@@ -53,6 +53,25 @@ A shot travels at 640 units/s, or 10.7 units per step. Its radius is 6. Moving i
 once could skip the corner of a wall, so each step is divided in two: 5.3 units is less than
 the radius, and nothing can be jumped over. This problem is called *tunneling*.
 
+## Venom: a reason to stop shooting
+
+Without a limit, the best strategy would be to hold the trigger forever, and a button that is
+always pressed is not a decision. Each volley uses 5% of the venom, so a full gauge holds 20
+volleys, or about 5 seconds.
+
+| Situation | What happens |
+|---|---|
+| Stops shooting | After 0.4 s the venom starts to come back; from empty to full takes 2 s |
+| Runs dry | Shooting is blocked until 30% is back, about 1 s |
+
+The block is the important part. If shooting came back at the first drop, holding the trigger
+would still work, only slower. Ammunition on the floor was avoided on purpose: a player without
+ammunition in front of a guardian has nothing left to do.
+
+`TriggerRhythm` gives the same patience to the keyboard-only mode and to the autopilot. It rests
+below 10% and shoots again above 75%. Using two limits instead of one is called *hysteresis*;
+with one, the trigger would stutter around it.
+
 ## Currents
 
 `Current` is a pure function: position and time in, velocity out. It keeps no state, so the

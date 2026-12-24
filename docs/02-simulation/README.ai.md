@@ -6,6 +6,8 @@ Movement uses step-independent exponential smoothing with responsiveness 14 (90%
 
 Shots move at 640 units/s in two sub-steps of 5.3 units, below their radius of 6, which prevents tunneling. Enemy shots move at 270 units/s.
 
+Venom limits shooting: `Parasite.Venom` (0 to 1), 0.05 per volley regardless of `Projectiles`, recharge after 0.4 s without shooting at 1/`ParasiteStats.RechargeSeconds` per second (2 s base, x0.86 per Metabolism level). At zero, `IsDry` blocks shooting until 0.3 and `VenomSpent` is published. `TriggerRhythm` (rest below 0.1, resume above 0.75) drives keyboard-only automatic fire and `AutoPilot` when `PilotProfile.SavesVenom`; the Beginner profile holds the trigger.
+
 `Current.VelocityAt(position, mapCenter, time)` is a pure function with kinds None, Steady (right), Pulse (outward during the last 25% of the period) and Breath (vertical sine). The parasite receives 100%, enemies and biomass 50%, shots 0%.
 
 `FlowField` runs one breadth-first search from the parasite's tile when it changes tile; enemies descend distances, and diagonals need both side tiles open. Enemies with line of sight go straight. An optional predicate treats tiles as walls (used by the generator and the autopilot to avoid zones).

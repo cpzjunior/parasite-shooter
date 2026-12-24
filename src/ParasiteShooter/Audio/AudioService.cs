@@ -11,6 +11,9 @@ public enum SoundCue
     /// <summary>The parasite fires.</summary>
     Shot,
 
+    /// <summary>The venom ran out.</summary>
+    VenomSpent,
+
     /// <summary>A shot hits an immune cell.</summary>
     EnemyHit,
 
@@ -81,6 +84,7 @@ public sealed class AudioService : IDisposable
         try
         {
             Add(SoundCue.Shot, ToneGenerator.Generate(620f, 380f, 0.06f, Waveform.Triangle, 0.22f));
+            Add(SoundCue.VenomSpent, ToneGenerator.Generate(260f, 110f, 0.16f, Waveform.Triangle, 0.45f));
             Add(SoundCue.EnemyHit, ToneGenerator.Generate(240f, 190f, 0.04f, Waveform.Triangle, 0.3f));
             Add(SoundCue.EnemyDestroyed, ToneGenerator.Generate(300f, 80f, 0.14f, Waveform.Triangle, 0.45f));
             Add(SoundCue.EnemyShot, ToneGenerator.Generate(300f, 420f, 0.09f, Waveform.Triangle, 0.25f));

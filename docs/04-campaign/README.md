@@ -76,18 +76,19 @@ current and the zones change.
 ## Balance by simulation
 
 `AutoPilot` plays with three profiles that differ in aim error, reaction time and caution.
-Each profile played 200 campaigns, buying upgrades as it could and retrying up to 12 times.
+The beginner also holds the trigger all the time and runs out of venom.
+Each profile played 60 campaigns, buying upgrades as it could and retrying up to 12 times.
 The table shows victories on the first try and, in parentheses, over all attempts:
 
 | | Beginner | Average | Expert |
 |---|---|---|---|
-| Bloodstream | 85% (84%) | 90% (90%) | 96% (96%) |
-| Heart | 63% (73%) | 83% (85%) | 86% (88%) |
-| Lungs | 43% (56%) | 79% (82%) | 84% (85%) |
-| Intestines | 42% (59%) | 76% (79%) | 78% (82%) |
-| Liver | 36% (46%) | 64% (67%) | 76% (77%) |
-| Brain | 21% (34%) | 53% (52%) | 64% (63%) |
-| Survival: median waves | 4 | 14 | 24 |
+| Bloodstream | 88% (88%) | 92% (92%) | 97% (97%) |
+| Heart | 53% (68%) | 92% (92%) | 85% (87%) |
+| Lungs | 45% (50%) | 67% (72%) | 87% (88%) |
+| Intestines | 40% (52%) | 67% (71%) | 75% (78%) |
+| Liver | 28% (40%) | 60% (65%) | 70% (73%) |
+| Brain | 12% (24%) | 40% (44%) | 58% (55%) |
+| Survival: median waves | 4 | 11 | 22 |
 
 How to read it:
 

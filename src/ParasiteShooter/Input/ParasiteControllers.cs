@@ -72,9 +72,13 @@ public sealed class KeyboardMouseController : IParasiteController
     }
 }
 
-/// <summary>WASD or arrows move; the nearest visible cell is aimed at and shot automatically.</summary>
+/// <summary>
+/// WASD or arrows move; the nearest visible cell is aimed at and shot automatically, with
+/// pauses to recover venom.
+/// </summary>
 public sealed class KeyboardController : IParasiteController
 {
+    private readonly TriggerRhythm _trigger = new();
     private readonly InputState _input;
 
     /// <summary>Creates the controller.</summary>
@@ -89,7 +93,7 @@ public sealed class KeyboardController : IParasiteController
     {
         var target = AutoAim.FindTarget(world);
         var aim = target is null ? NVector2.Zero : target.Position - world.Parasite.Position;
-        return new ParasiteCommand(KeyboardMouseController.ReadMovement(_input), aim, target is not null);
+        return new ParasiteCommand(KeyboardMouseController.ReadMovement(_input), aim, _trigger.ShouldFire(world.Parasite) && target is not null);
     }
 }
 

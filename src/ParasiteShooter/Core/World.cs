@@ -379,7 +379,7 @@ public sealed class World : IWorldView
         }
 
         Parasite.Move(command, CurrentAt(Parasite.Position) + _immunity.PullOnParasite(), Map, step);
-        if (command.Fire && Parasite.FireTimer <= 0f)
+        if (command.Fire && Parasite.CanFire)
         {
             Fire();
         }
@@ -389,7 +389,6 @@ public sealed class World : IWorldView
     private void Fire()
     {
         var stats = Parasite.Stats;
-        Parasite.FireTimer = stats.FireSeconds;
         for (var i = 0; i < stats.Projectiles; i++)
         {
             var angle = (i - (stats.Projectiles - 1) / 2f) * ShotSpread;
@@ -403,6 +402,10 @@ public sealed class World : IWorldView
         }
 
         _events.Publish(new ParasiteFired(Parasite.Position));
+        if (Parasite.SpendVenom())
+        {
+            _events.Publish(new VenomSpent(Parasite.Position));
+        }
     }
 
     /// <summary>Moves every shot and applies its hit.</summary>

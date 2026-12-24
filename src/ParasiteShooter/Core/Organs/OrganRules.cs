@@ -78,44 +78,44 @@ public static class OrganCatalog
             OrganId.Bloodstream, MapStyle.Cave, 0.36f,
             new Current(CurrentKind.Steady, 22f),
             TargetCells: 3, InfectionSeconds: 2f, Zone: null, ZoneCount: 0, BiomassSpots: 14,
-            SpawnSeconds: 3f, MaxAlive: 6, EnemyHealth: 0.7f, EnemyDamage: 0.4f,
+            SpawnSeconds: 3f, MaxAlive: 6, EnemyHealth: 0.6f, EnemyDamage: 0.38f,
             new[] { new SpawnWeight(EnemyKind.Neutrophil, 4), new SpawnWeight(EnemyKind.Antibody, 1) },
-            new GuardianSpec("GiantNeutrophil", 30f, 66f, 3.8f, new[] { GuardianAttack.Web, GuardianAttack.Charge }, Radius: 46f)),
+            new GuardianSpec("GiantNeutrophil", 23f, 66f, 3.8f, new[] { GuardianAttack.Web, GuardianAttack.Charge }, Radius: 46f)),
         new OrganRules(
             OrganId.Heart, MapStyle.Chambers, 0f,
             new Current(CurrentKind.Pulse, 260f, 1.8f),
             TargetCells: 4, InfectionSeconds: 2.2f, Zone: null, ZoneCount: 0, BiomassSpots: 14,
-            SpawnSeconds: 2.1f, MaxAlive: 11, EnemyHealth: 0.9f, EnemyDamage: 0.6f,
+            SpawnSeconds: 2.1f, MaxAlive: 11, EnemyHealth: 0.72f, EnemyDamage: 0.5f,
             new[] { new SpawnWeight(EnemyKind.Neutrophil, 5), new SpawnWeight(EnemyKind.Antibody, 3), new SpawnWeight(EnemyKind.Macrophage, 1) },
-            new GuardianSpec("CardiacMacrophage", 65f, 60f, 3f, new[] { GuardianAttack.Beat, GuardianAttack.Charge }, Radius: 50f)),
+            new GuardianSpec("CardiacMacrophage", 45f, 60f, 3f, new[] { GuardianAttack.Beat, GuardianAttack.Charge }, Radius: 50f)),
         new OrganRules(
             OrganId.Lungs, MapStyle.Cave, 0.4f,
             new Current(CurrentKind.Breath, 85f, 7f),
             TargetCells: 4, InfectionSeconds: 2.4f, Zone: null, ZoneCount: 0, BiomassSpots: 15,
-            SpawnSeconds: 1.9f, MaxAlive: 13, EnemyHealth: 1.2f, EnemyDamage: 0.9f,
+            SpawnSeconds: 1.9f, MaxAlive: 13, EnemyHealth: 0.95f, EnemyDamage: 0.8f,
             new[] { new SpawnWeight(EnemyKind.Neutrophil, 4), new SpawnWeight(EnemyKind.Antibody, 3), new SpawnWeight(EnemyKind.Macrophage, 1), new SpawnWeight(EnemyKind.TCell, 2) },
-            new GuardianSpec("DustCell", 130f, 70f, 2.5f, new[] { GuardianAttack.Dust, GuardianAttack.Fan, GuardianAttack.Summon }, Radius: 56f)),
+            new GuardianSpec("DustCell", 98f, 70f, 2.5f, new[] { GuardianAttack.Dust, GuardianAttack.Fan, GuardianAttack.Summon }, Radius: 56f)),
         new OrganRules(
             OrganId.Intestines, MapStyle.Folds, 0f,
             Current.None,
             TargetCells: 5, InfectionSeconds: 2.4f, Zone: ZoneKind.Acid, ZoneCount: 10, BiomassSpots: 16,
-            SpawnSeconds: 1.8f, MaxAlive: 14, EnemyHealth: 1.6f, EnemyDamage: 1.25f,
+            SpawnSeconds: 1.8f, MaxAlive: 14, EnemyHealth: 1.25f, EnemyDamage: 1.15f,
             new[] { new SpawnWeight(EnemyKind.Neutrophil, 4), new SpawnWeight(EnemyKind.Antibody, 3), new SpawnWeight(EnemyKind.TCell, 2), new SpawnWeight(EnemyKind.MastCell, 3) },
-            new GuardianSpec("PeyerSentinel", 195f, 68f, 2.3f, new[] { GuardianAttack.Volley, GuardianAttack.Ring, GuardianAttack.Summon, GuardianAttack.Fan }, Radius: 62f)),
+            new GuardianSpec("PeyerSentinel", 145f, 68f, 2.3f, new[] { GuardianAttack.Volley, GuardianAttack.Ring, GuardianAttack.Summon, GuardianAttack.Fan }, Radius: 62f)),
         new OrganRules(
             OrganId.Liver, MapStyle.Cave, 0.42f,
             Current.None,
             TargetCells: 5, InfectionSeconds: 2.6f, Zone: ZoneKind.Toxin, ZoneCount: 12, BiomassSpots: 17,
-            SpawnSeconds: 1.7f, MaxAlive: 16, EnemyHealth: 1.9f, EnemyDamage: 1.25f,
+            SpawnSeconds: 1.7f, MaxAlive: 16, EnemyHealth: 1.4f, EnemyDamage: 1.1f,
             new[] { new SpawnWeight(EnemyKind.Neutrophil, 4), new SpawnWeight(EnemyKind.Antibody, 3), new SpawnWeight(EnemyKind.Macrophage, 2), new SpawnWeight(EnemyKind.TCell, 2), new SpawnWeight(EnemyKind.MastCell, 2) },
-            new GuardianSpec("KupfferCell", 310f, 72f, 2.4f, new[] { GuardianAttack.Pull, GuardianAttack.Ring, GuardianAttack.Charge, GuardianAttack.Spiral }, Radius: 54f)),
+            new GuardianSpec("KupfferCell", 205f, 72f, 2.4f, new[] { GuardianAttack.Pull, GuardianAttack.Ring, GuardianAttack.Charge, GuardianAttack.Spiral }, Radius: 54f)),
         new OrganRules(
             OrganId.Brain, MapStyle.Cave, 0.38f,
             new Current(CurrentKind.Pulse, 150f, 3.2f),
             TargetCells: 6, InfectionSeconds: 2.6f, Zone: ZoneKind.Toxin, ZoneCount: 6, BiomassSpots: 18,
-            SpawnSeconds: 1.5f, MaxAlive: 18, EnemyHealth: 2.3f, EnemyDamage: 1.4f,
+            SpawnSeconds: 1.5f, MaxAlive: 18, EnemyHealth: 1.75f, EnemyDamage: 1.3f,
             new[] { new SpawnWeight(EnemyKind.Neutrophil, 4), new SpawnWeight(EnemyKind.Antibody, 3), new SpawnWeight(EnemyKind.Macrophage, 2), new SpawnWeight(EnemyKind.TCell, 3), new SpawnWeight(EnemyKind.MastCell, 2) },
-            new GuardianSpec("MicrogliaPrime", 360f, 80f, 2f, new[] { GuardianAttack.Ring, GuardianAttack.Summon, GuardianAttack.Spiral, GuardianAttack.Charge, GuardianAttack.Fan }, Radius: 58f, AttacksInPairs: true)),
+            new GuardianSpec("MicrogliaPrime", 265f, 80f, 2f, new[] { GuardianAttack.Ring, GuardianAttack.Summon, GuardianAttack.Spiral, GuardianAttack.Charge, GuardianAttack.Fan }, Radius: 58f, AttacksInPairs: true)),
     };
 
     /// <summary>Rules of an organ.</summary>
@@ -127,7 +127,7 @@ public static class OrganCatalog
     /// itself with the same strength. There, the waves are what makes the run harder.
     /// </summary>
     /// <param name="id">Which organ.</param>
-    public static OrganRules ForSurvival(OrganId id) => Get(id) with { EnemyHealth = 0.8f, EnemyDamage = 0.65f };
+    public static OrganRules ForSurvival(OrganId id) => Get(id) with { EnemyHealth = 0.65f, EnemyDamage = 0.6f };
 
     /// <summary>The organ that comes after another one, or null after the last.</summary>
     /// <param name="id">Current organ.</param>

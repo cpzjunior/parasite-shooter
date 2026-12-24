@@ -19,6 +19,8 @@ que ele foi construído assim.
 - **Um sistema imunológico baseado em biologia real:** neutrófilos perseguem, anticorpos
   grudam em você, macrófagos aguentam muito dano, células T atiram e mastócitos explodem.
 - **Seis guardiões:** cada órgão tem um chefe com corpo e golpe exclusivos.
+- **Veneno limitado:** segurar o tiro gasta o veneno, e ficar sem ele trava os seus tiros por
+  um instante. Escolher quando atirar importa.
 - **Evolução:** colete biomassa e gaste em seis melhorias com três níveis cada.
 - **Sobrevivência:** ondas infinitas, uma melhoria após cada onda, um guardião a cada cinco
   ondas e um recorde para bater.
@@ -100,7 +102,9 @@ dotnet test
 2. Fique dentro do anel até a célula ser infectada. O progresso nunca se perde, então recue
    quando precisar. Uma célula infectada também cura você.
 3. Com todas as células infectadas, o guardião aparece. Derrote-o para conquistar o órgão.
-4. Gaste a biomassa em **Evoluir**. Depois de uma derrota, você mantém metade do que coletou.
+4. Olhe a barra roxa. Ela dá 20 disparos e enche quando você para de atirar; se zerar, você só
+   volta a atirar quando 30% recarregar. No modo só teclado, esse ritmo é automático.
+5. Gaste a biomassa em **Evoluir**. Depois de uma derrota, você mantém metade do que coletou.
 
 Em builds Debug, **F9** vence a fase atual da campanha e **F10** perde qualquer partida
 ([detalhes](docs/04-campaign/README.pt-BR.md#modo-debug)).

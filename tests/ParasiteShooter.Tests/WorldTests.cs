@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using ParasiteShooter.Core;
+using ParasiteShooter.Core.Controllers;
 using ParasiteShooter.Core.Directors;
 using ParasiteShooter.Core.Events;
 using ParasiteShooter.Core.Evolution;
@@ -120,6 +121,58 @@ public class WorldTests
 
         // 2.7 s / 0.27 s = 10 volleys at most, plus the first one.
         Assert.InRange(shots, 9, 11);
+    }
+
+    [Fact]
+    public void Holding_the_trigger_runs_dry_and_blocks_until_the_venom_recovers()
+    {
+        var world = CreateWorld();
+        var shots = 0;
+        var dry = 0;
+        _events.Subscribe<ParasiteFired>(_ => shots++);
+        _events.Subscribe<VenomSpent>(_ => dry++);
+        var hold = new ParasiteCommand(Vector2.Zero, Vector2.UnitX, true);
+
+        Run(world, 5.7f, hold);
+        Assert.Equal(20, shots);
+        Assert.Equal(1, dry);
+        Assert.True(world.Parasite.IsDry);
+
+        // Delay (0.4 s) plus 30% of the recharge (0.6 s): then it shoots again by itself.
+        Run(world, 1.2f, hold);
+        Assert.InRange(shots, 21, 24);
+        Assert.False(world.Parasite.IsDry);
+    }
+
+    [Fact]
+    public void Venom_refills_after_a_short_pause()
+    {
+        var world = CreateWorld();
+        Run(world, 1f, new ParasiteCommand(Vector2.Zero, Vector2.UnitX, true));
+        var left = world.Parasite.Venom;
+
+        Run(world, 0.1f);
+        Assert.Equal(left, world.Parasite.Venom);
+
+        Run(world, 2.4f);
+        Assert.Equal(1f, world.Parasite.Venom);
+    }
+
+    [Fact]
+    public void Automatic_trigger_never_runs_dry()
+    {
+        var world = CreateWorld();
+        var trigger = new TriggerRhythm();
+        var dry = 0;
+        _events.Subscribe<VenomSpent>(_ => dry++);
+
+        for (var i = 0; i < 60 * 20; i++)
+        {
+            world.Update(Step, new ParasiteCommand(Vector2.Zero, Vector2.UnitX, trigger.ShouldFire(world.Parasite)));
+        }
+
+        Assert.Equal(0, dry);
+        Assert.InRange(world.Parasite.Venom, 0.01f, 1f);
     }
 
     [Fact]

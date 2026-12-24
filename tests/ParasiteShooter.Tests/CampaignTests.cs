@@ -33,6 +33,15 @@ public class EvolutionTests
     }
 
     [Fact]
+    public void Metabolism_also_recharges_faster()
+    {
+        var genome = new Genome();
+        genome.Evolve(UpgradeKind.Metabolism);
+
+        Assert.Equal(ParasiteStats.Base.RechargeSeconds * 0.86f, ParasiteStats.From(genome).RechargeSeconds, 3);
+    }
+
+    [Fact]
     public void Buying_needs_enough_biomass()
     {
         var campaign = new CampaignProgress { Biomass = 50 };

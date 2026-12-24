@@ -37,7 +37,7 @@ public sealed class RunHud
         var theme = renderer.Theme;
         var parasite = _world.Parasite;
 
-        renderer.FillRect(16, 16, BarWidth + 16, 100, theme.Panel * 0.85f);
+        renderer.FillRect(16, 16, BarWidth + 16, 116, theme.Panel * 0.85f);
         var share = parasite.Health / parasite.Stats.MaxHealth;
         DrawBar(renderer, new Rectangle(24, 24, BarWidth, 26), share, share < 0.3f ? theme.Danger : parasiteColor);
         renderer.DrawText(
@@ -48,9 +48,12 @@ public sealed class RunHud
             TextAlign.Center,
             0.62f);
 
-        renderer.FillCircle(new Vector2(36f, 72f), 8f, new Color(255, 206, 84));
-        renderer.DrawText(renderer.UiFont, _text.Format("run.biomass", _world.Biomass), new Vector2(52f, 59f), theme.Text, TextAlign.Left, 0.65f);
-        renderer.DrawFitted(renderer.UiFont, Objective(), new Vector2(26f, 87f), BarWidth, theme.Accent, TextAlign.Left, 0.6f);
+        // Venom: a thin bar below the health, red while shooting is blocked.
+        DrawBar(renderer, new Rectangle(24, 54, BarWidth, 12), parasite.Venom, parasite.IsDry ? theme.Danger : new Color(190, 130, 255));
+
+        renderer.FillCircle(new Vector2(36f, 88f), 8f, new Color(255, 206, 84));
+        renderer.DrawText(renderer.UiFont, _text.Format("run.biomass", _world.Biomass), new Vector2(52f, 75f), theme.Text, TextAlign.Left, 0.65f);
+        renderer.DrawFitted(renderer.UiFont, Objective(), new Vector2(26f, 103f), BarWidth, theme.Accent, TextAlign.Left, 0.6f);
 
         DrawGuardian(renderer);
         DrawAnnouncement(renderer);
