@@ -21,7 +21,7 @@ It implements the concept from https://github.com/cpzjunior/project-ideas/tree/m
 * Texts: `src/ParasiteShooter/Content/Lang/{en,pt-BR,es,it,de}.json`; tests enforce equal keys, equal placeholders, enum-derived keys and Latin-1 only.
 * F2 saves a PNG and F3 records an MP4 (needs ffmpeg on the PATH) in Debug and Release builds. F9 wins a campaign run and F10 loses any run, Debug only.
 * Media: eight in-game screenshots (PNG, 1280x720, F2, English UI) in `docs/media/images/`, shown in the README: infection, acid, guardian, survival-upgrade, menu, campaign, evolution, result. The combat scenes were played by `AutoPilot`.
-* Videos: three silent gameplay recordings (MP4, H.264, 1280x720, 60 fps, F3) in `docs/media/videos/`, of the Bloodstream (210126), Heart (210210) and Lungs (210306). Their covers are `docs/media/images/video-{bloodstream,heart,lungs}.png`, frames extracted from the videos.
+* Videos: three silent gameplay recordings (MP4, H.264, 1280x720, 60 fps, F3) in `docs/media/videos/`, of the Bloodstream (145254), its guardian (145408) and the Heart (145446). Their covers are `docs/media/images/video-{bloodstream,guardian,heart}.png`, frames extracted from the videos.
 * Releases: `scripts/publish.ps1` (PowerShell 7) checks `<Version>` against `GameInfo.Version`, runs the tests and zips self-contained builds to `artifacts/release/<version>/`.
 * Code comments are in English. Human docs exist in en and pt-BR; agent docs in `*.ai.md`.
 * License: MIT. Contribution rules for agents: `CONTRIBUTING.ai.md`.

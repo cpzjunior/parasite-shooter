@@ -63,9 +63,9 @@ Clique em uma imagem para abrir o vídeo.
 
 <table>
 <tr>
-<td align="center"><a href="docs/media/videos/video-20261223-210126.mp4"><img src="docs/media/images/video-bloodstream.png" alt="Corrente sanguínea: as primeiras infecções"></a><br><sub>▶ Corrente sanguínea: as primeiras infecções</sub></td>
-<td align="center"><a href="docs/media/videos/video-20261223-210210.mp4"><img src="docs/media/images/video-heart.png" alt="Coração: perseguido por um bando de neutrófilos"></a><br><sub>▶ Coração: perseguido por um bando de neutrófilos</sub></td>
-<td align="center"><a href="docs/media/videos/video-20261223-210306.mp4"><img src="docs/media/images/video-lungs.png" alt="Pulmões: células T e anticorpos"></a><br><sub>▶ Pulmões: células T e anticorpos</sub></td>
+<td align="center"><a href="docs/media/videos/video-20261224-145254.mp4"><img src="docs/media/images/video-bloodstream.png" alt="Corrente sanguínea: as primeiras infecções"></a><br><sub>▶ Corrente sanguínea: as primeiras infecções</sub></td>
+<td align="center"><a href="docs/media/videos/video-20261224-145408.mp4"><img src="docs/media/images/video-guardian.png" alt="A luta contra o Neutrófilo Gigante"></a><br><sub>▶ A luta contra o Neutrófilo Gigante</sub></td>
+<td align="center"><a href="docs/media/videos/video-20261224-145446.mp4"><img src="docs/media/images/video-heart.png" alt="Coração: macrófagos, anticorpos e o veneno acabando"></a><br><sub>▶ Coração: macrófagos, anticorpos e o veneno acabando</sub></td>
 </tr>
 </table>
 

@@ -60,9 +60,9 @@ Click an image to open the video.
 
 <table>
 <tr>
-<td align="center"><a href="docs/media/videos/video-20261223-210126.mp4"><img src="docs/media/images/video-bloodstream.png" alt="Bloodstream: the first infections"></a><br><sub>▶ Bloodstream: the first infections</sub></td>
-<td align="center"><a href="docs/media/videos/video-20261223-210210.mp4"><img src="docs/media/images/video-heart.png" alt="Heart: chased by a crowd of neutrophils"></a><br><sub>▶ Heart: chased by a crowd of neutrophils</sub></td>
-<td align="center"><a href="docs/media/videos/video-20261223-210306.mp4"><img src="docs/media/images/video-lungs.png" alt="Lungs: T cells and antibodies"></a><br><sub>▶ Lungs: T cells and antibodies</sub></td>
+<td align="center"><a href="docs/media/videos/video-20261224-145254.mp4"><img src="docs/media/images/video-bloodstream.png" alt="Bloodstream: the first infections"></a><br><sub>▶ Bloodstream: the first infections</sub></td>
+<td align="center"><a href="docs/media/videos/video-20261224-145408.mp4"><img src="docs/media/images/video-guardian.png" alt="The fight against the Giant Neutrophil"></a><br><sub>▶ The fight against the Giant Neutrophil</sub></td>
+<td align="center"><a href="docs/media/videos/video-20261224-145446.mp4"><img src="docs/media/images/video-heart.png" alt="Heart: macrophages, antibodies and running out of venom"></a><br><sub>▶ Heart: macrophages, antibodies and running out of venom</sub></td>
 </tr>
 </table>
 
