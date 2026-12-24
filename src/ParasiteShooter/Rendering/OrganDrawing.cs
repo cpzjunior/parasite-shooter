@@ -73,6 +73,7 @@ public sealed class OrganDrawing
         renderer.FillRect(0f, 0f, renderer.Width, renderer.Height, palette.Floor);
         DrawDecorations(renderer, palette);
         DrawZones(renderer);
+        DrawWebs(renderer);
         DrawTissue(renderer, palette);
         DrawTargets(renderer, parasiteColor);
 
@@ -103,9 +104,14 @@ public sealed class OrganDrawing
         {
             var center = _camera.ToScreen(projectile.Position);
             var color = projectile.FromParasite ? parasiteColor : new Color(255, 80, 90);
-            renderer.FillCircle(center, Projectile.Radius + 3f, new Color(24, 12, 24));
-            renderer.FillCircle(center, Projectile.Radius, color);
-            renderer.FillCircle(center, Projectile.Radius * 0.5f, Color.White);
+            if (projectile.Fragments > 0)
+            {
+                color = new Color(175, 170, 180);
+            }
+
+            renderer.FillCircle(center, projectile.Radius + 3f, new Color(24, 12, 24));
+            renderer.FillCircle(center, projectile.Radius, color);
+            renderer.FillCircle(center, projectile.Radius * 0.5f, Color.White);
         }
     }
 
@@ -156,6 +162,28 @@ public sealed class OrganDrawing
             var center = _camera.ToScreen(_decorations[i]);
             renderer.FillCircle(center, radius, palette.Decoration);
             renderer.FillCircle(center, radius * 0.5f, palette.Floor);
+        }
+    }
+
+    /// <summary>Nets: faint while forming, solid while they hold, fading at the end.</summary>
+    private void DrawWebs(Renderer renderer)
+    {
+        foreach (var web in _world.Webs)
+        {
+            var center = _camera.ToScreen(web.Position);
+            var opacity = web.IsActive ? MathF.Min(1f, Web.LifeSeconds - web.Age) * 0.75f : 0.3f;
+            var radius = Web.Radius * MathF.Min(1f, web.Age / Web.FormingSeconds);
+            var color = new Color(235, 235, 250) * opacity;
+            for (var i = 0; i < 8; i++)
+            {
+                var angle = i * MathF.Tau / 8f;
+                renderer.DrawLine(center, center + new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * radius, 2f, color);
+            }
+
+            for (var i = 1; i <= 3; i++)
+            {
+                renderer.DrawArc(center, radius * i / 3f, 1f, 2f, color);
+            }
         }
     }
 

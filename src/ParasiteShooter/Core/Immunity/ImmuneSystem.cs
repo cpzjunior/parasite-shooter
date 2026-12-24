@@ -1,6 +1,7 @@
 using System;
 using System.Numerics;
 using ParasiteShooter.Core.Events;
+using ParasiteShooter.Core.Organs;
 
 namespace ParasiteShooter.Core.Immunity;
 
@@ -31,6 +32,13 @@ internal sealed class ImmuneSystem
     private const float SpiralShotSeconds = 0.09f;
     private const float KnockbackFade = 9f;
     private const int MaxSummoned = 12;
+    private const int RingShots = 14;
+    private const float BeatFallbackSeconds = 1.2f;
+    private const float PullSeconds = 1.7f;
+    private const float PullSpeed = 165f;
+    private const float PullRange = 620f;
+    private const float DustSpeed = 210f;
+    private const float DustSeconds = 1.1f;
 
     private readonly World _world;
     private readonly IEventBus _events;
@@ -67,6 +75,23 @@ internal sealed class ImmuneSystem
             Move(enemy, velocity, i, step);
             TouchParasite(enemy);
         }
+    }
+
+    /// <summary>
+    /// Speed added to the parasite by a guardian's suction. It is weaker than the parasite's own
+    /// speed, so swimming away always works; standing still does not.
+    /// </summary>
+    internal Vector2 PullOnParasite()
+    {
+        if (_world.Guardian is not { IsPulling: true } guardian || !CanSee(guardian))
+        {
+            return Vector2.Zero;
+        }
+
+        var offset = guardian.Position - _world.Parasite.Position;
+        return offset.LengthSquared() is < 1f or > PullRange * PullRange
+            ? Vector2.Zero
+            : Vector2.Normalize(offset) * PullSpeed;
     }
 
     /// <summary>Straight at the parasite when it is visible; otherwise along the shortest path.</summary>
@@ -160,6 +185,17 @@ internal sealed class ImmuneSystem
             UpdateSpiral(enemy, step);
         }
 
+        if (enemy.IsWaitingForBeat)
+        {
+            UpdateBeat(enemy, step);
+        }
+
+        if (enemy.IsPulling)
+        {
+            enemy.PullTime -= step;
+            return Vector2.Zero;
+        }
+
         if (enemy.IsWindingUp)
         {
             enemy.WindUp -= step;
@@ -183,8 +219,12 @@ internal sealed class ImmuneSystem
             // Below half health it hurries: the end of the fight must be the tense part.
             var isWeak = enemy.Health < enemy.MaxHealth / 2f;
             enemy.AttackTimer = guardian.AttackSeconds * (isWeak ? 0.65f : 1f);
-            StartAttack(enemy, guardian.Attacks[enemy.AttackIndex]);
-            enemy.AttackIndex = (enemy.AttackIndex + 1) % guardian.Attacks.Count;
+            var attacks = isWeak && guardian.AttacksInPairs ? 2 : 1;
+            for (var i = 0; i < attacks; i++)
+            {
+                StartAttack(enemy, guardian.Attacks[enemy.AttackIndex]);
+                enemy.AttackIndex = (enemy.AttackIndex + 1) % guardian.Attacks.Count;
+            }
         }
 
         return Pursue(enemy);
@@ -204,13 +244,7 @@ internal sealed class ImmuneSystem
                 _events.Publish(new GuardianWindUp(enemy.Position));
                 break;
             case GuardianAttack.Ring:
-                const int ringShots = 14;
-                for (var i = 0; i < ringShots; i++)
-                {
-                    Shoot(enemy, Rotate(direction, MathF.Tau * i / ringShots));
-                }
-
-                _events.Publish(new EnemyFired(enemy.Position));
+                ShootRing(enemy, direction);
                 break;
             case GuardianAttack.Fan:
                 for (var i = -2; i <= 2; i++)
@@ -234,8 +268,82 @@ internal sealed class ImmuneSystem
 
                 _events.Publish(new EnemyFired(enemy.Position));
                 break;
+            case GuardianAttack.Web:
+                // One on the parasite and one on each side: leaving forward or backward is the way out.
+                for (var i = -1; i <= 1; i++)
+                {
+                    _world.DropWeb(_world.Parasite.Position + Rotate(direction, MathF.PI / 2f) * (i * 1.9f * Web.Radius));
+                }
+
+                _events.Publish(new EnemyFired(enemy.Position));
+                break;
+            case GuardianAttack.Beat:
+                enemy.BeatRings = 2;
+                enemy.BeatTimer = BeatFallbackSeconds;
+                break;
+            case GuardianAttack.Dust:
+                for (var i = -1; i <= 1; i++)
+                {
+                    _world.Launch(new Projectile(
+                        enemy.Position + direction * enemy.WallRadius,
+                        Rotate(direction, i * 0.45f) * DustSpeed,
+                        enemy.Damage * 0.5f,
+                        fromParasite: false,
+                        DustSeconds,
+                        fragments: 7));
+                }
+
+                _events.Publish(new EnemyFired(enemy.Position));
+                break;
+            case GuardianAttack.Volley:
+                for (var i = 0; i < 4 && _world.Enemies.Count < MaxSummoned; i++)
+                {
+                    var side = Rotate(direction, (i - 1.5f) * 0.4f);
+                    var antibody = _world.SpawnAt(EnemyKind.Antibody, _world.Map.Resolve(enemy.Position + side * 30f, 11f));
+                    antibody.Knockback = side * 1100f;
+                }
+
+                _events.Publish(new EnemyFired(enemy.Position));
+                break;
+            case GuardianAttack.Pull:
+                enemy.PullTime = PullSeconds;
+                enemy.Facing = direction;
+                _events.Publish(new GuardianWindUp(enemy.Position));
+                break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(attack), attack, "Unknown attack.");
+        }
+    }
+
+    /// <summary>Shots in every direction, one of them straight at the parasite.</summary>
+    private void ShootRing(Enemy enemy, Vector2 direction)
+    {
+        for (var i = 0; i < RingShots; i++)
+        {
+            Shoot(enemy, Rotate(direction, MathF.Tau * i / RingShots));
+        }
+
+        _events.Publish(new EnemyFired(enemy.Position));
+    }
+
+    /// <summary>
+    /// Releases the pending rings with the heart. The player hears and feels the beat, so the
+    /// attack can be predicted; in organs without a pulse (survival), a timer replaces it.
+    /// </summary>
+    private void UpdateBeat(Enemy enemy, float step)
+    {
+        var isBeat = _world.IsBeatStep;
+        if (_world.Rules.Current.Kind != CurrentKind.Pulse)
+        {
+            enemy.BeatTimer -= step;
+            isBeat = enemy.BeatTimer <= 0f;
+        }
+
+        if (isBeat)
+        {
+            enemy.BeatRings--;
+            enemy.BeatTimer = BeatFallbackSeconds;
+            ShootRing(enemy, enemy.Facing);
         }
     }
 

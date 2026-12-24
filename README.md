@@ -17,8 +17,8 @@ why it is built this way.
   lungs inhale and exhale, the intestines hide acid, the liver slows you down with toxins
   and the brain combines them.
 - **An immune system based on real biology:** neutrophils chase, antibodies stick to you,
-  macrophages absorb punishment, T cells shoot and mast cells explode. Each organ has its
-  own guardian.
+  macrophages absorb punishment, T cells shoot and mast cells explode.
+- **Six guardians:** each organ has a boss with its own body and its own signature attack.
 - **Evolution:** collect biomass and spend it on six upgrades with three levels each.
 - **Survival:** endless waves, one upgrade after each wave, a guardian every five waves and
   a record to beat.

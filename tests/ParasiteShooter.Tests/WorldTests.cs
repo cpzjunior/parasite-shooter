@@ -256,6 +256,128 @@ public class WorldTests
         Assert.True(ended.Value.Biomass >= GuardianSpec.Biomass);
     }
 
+    /// <summary>A world with a guardian that uses only one attack, once.</summary>
+    private World FaceGuardian(GuardianAttack attack, Current? current = null, bool inPairs = false, params GuardianAttack[] others)
+    {
+        var world = CreateWorld(current: current);
+        world.SpawnGuardian(new GuardianSpec("Test", 100f, 0f, 1f, others.Prepend(attack).ToArray(), 50f, inPairs));
+        world.Guardian!.Position = Middle + new Vector2(300f, 0f);
+        return world;
+    }
+
+    [Fact]
+    public void Nets_warn_then_slow_down_then_disappear()
+    {
+        var world = FaceGuardian(GuardianAttack.Web);
+
+        Run(world, 1.3f);
+        Assert.Equal(3, world.Webs.Count);
+        Assert.False(world.Parasite.IsTangled);
+
+        Run(world, 0.6f);
+        Assert.True(world.Parasite.IsTangled);
+        Assert.Equal(230f * Parasite.WebSpeed, world.Parasite.CurrentSpeed, 1);
+
+        // The guardian repeats the attack, so only the age of the first nets can be checked.
+        Run(world, 6f);
+        Assert.All(world.Webs, web => Assert.True(web.Age < Web.LifeSeconds));
+    }
+
+    [Fact]
+    public void Heart_guardian_shoots_exactly_on_the_beat()
+    {
+        var world = FaceGuardian(GuardianAttack.Beat, new Current(CurrentKind.Pulse, 0f, 2f));
+        var beats = new List<float>();
+        var rings = new List<float>();
+        _events.Subscribe<HeartBeat>(_ => beats.Add(world.Time));
+        _events.Subscribe<EnemyFired>(_ => rings.Add(world.Time));
+
+        Run(world, 4f);
+
+        Assert.Equal(2, beats.Count);
+        Assert.Equal(beats, rings);
+    }
+
+    [Fact]
+    public void Heart_guardian_also_works_without_a_heartbeat()
+    {
+        var world = FaceGuardian(GuardianAttack.Beat);
+        var rings = 0;
+        _events.Subscribe<EnemyFired>(_ => rings++);
+
+        Run(world, 1.1f);
+        world.Guardian!.AttackTimer = 99f;
+        Run(world, 3f);
+
+        Assert.Equal(2, rings);
+    }
+
+    [Fact]
+    public void Dust_breaks_into_smaller_shots()
+    {
+        var world = FaceGuardian(GuardianAttack.Dust);
+        world.Guardian!.AttackTimer = 0f;
+
+        world.Update(Step, ParasiteCommand.Idle);
+        Assert.Equal(3, world.Projectiles.Count);
+        Assert.All(world.Projectiles, dust => Assert.Equal(Projectile.DustRadius, dust.Radius));
+
+        world.Guardian.AttackTimer = 99f;
+        Run(world, 1.2f);
+        Assert.InRange(world.Projectiles.Count, 14, 21);
+        Assert.All(world.Projectiles, fragment => Assert.Equal(Projectile.NormalRadius, fragment.Radius));
+    }
+
+    [Fact]
+    public void Volley_throws_antibodies()
+    {
+        var world = FaceGuardian(GuardianAttack.Volley);
+
+        Run(world, 1.1f);
+
+        Assert.Equal(4, world.Enemies.Count(enemy => enemy.Spec.Kind == EnemyKind.Antibody));
+    }
+
+    [Fact]
+    public void Suction_moves_the_parasite_but_can_be_resisted()
+    {
+        var still = FaceGuardian(GuardianAttack.Pull);
+        var swimming = FaceGuardian(GuardianAttack.Pull);
+        still.Guardian!.AttackTimer = swimming.Guardian!.AttackTimer = 0f;
+
+        Run(still, 1f);
+        Run(swimming, 1f, new ParasiteCommand(-Vector2.UnitX, Vector2.Zero, false));
+
+        Assert.True(still.Parasite.Position.X > Middle.X + 100f);
+        Assert.True(swimming.Parasite.Position.X < Middle.X);
+    }
+
+    [Fact]
+    public void Last_guardian_attacks_in_pairs_only_when_weak()
+    {
+        var strong = FaceGuardian(GuardianAttack.Web, null, true, GuardianAttack.Fan);
+        var weak = FaceGuardian(GuardianAttack.Web, null, true, GuardianAttack.Fan);
+        weak.HurtEnemy(weak.Guardian!, 60f);
+        strong.Guardian!.AttackTimer = weak.Guardian!.AttackTimer = 0f;
+
+        strong.Update(Step, ParasiteCommand.Idle);
+        weak.Update(Step, ParasiteCommand.Idle);
+
+        Assert.Equal(3, strong.Webs.Count);
+        Assert.Empty(strong.Projectiles);
+        Assert.Equal(3, weak.Webs.Count);
+        Assert.Equal(5, weak.Projectiles.Count);
+    }
+
+    [Fact]
+    public void Every_guardian_has_its_own_size_and_a_different_opening()
+    {
+        var guardians = OrganCatalog.All.Select(rules => rules.Guardian).ToArray();
+
+        Assert.Equal(guardians.Length, guardians.Select(guardian => guardian.Radius).Distinct().Count());
+        Assert.Equal(guardians.Length, guardians.Select(guardian => guardian.Attacks[0]).Distinct().Count());
+    }
+
     [Fact]
     public void Run_is_lost_without_health_and_ends_only_once()
     {

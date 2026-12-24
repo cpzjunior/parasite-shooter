@@ -29,6 +29,18 @@ public static class CellDrawing
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Unknown cell."),
     };
 
+    /// <summary>Main color of a guardian.</summary>
+    /// <param name="guardian">Which guardian.</param>
+    public static Color ColorOf(GuardianSpec guardian) => guardian.Id switch
+    {
+        "GiantNeutrophil" => new Color(232, 232, 245),
+        "DustCell" => new Color(158, 152, 166),
+        "PeyerSentinel" => new Color(120, 200, 110),
+        "KupfferCell" => new Color(214, 140, 80),
+        "MicrogliaPrime" => new Color(170, 110, 240),
+        _ => ColorOf(EnemyKind.Guardian),
+    };
+
     /// <summary>Draws the parasite: a head with one eye and a waving tail.</summary>
     /// <param name="renderer">Where to draw.</param>
     /// <param name="center">Center on screen.</param>
@@ -80,7 +92,8 @@ public static class CellDrawing
         var growth = MathF.Min(1f, enemy.Age / 0.4f);
         var radius = enemy.Radius * growth;
         var facing = MathF.Atan2(enemy.Facing.Y, enemy.Facing.X);
-        var color = hurt ? Color.White : ColorOf(enemy.Spec.Kind);
+        var normal = enemy.Guardian is { } guardian ? ColorOf(guardian) : ColorOf(enemy.Spec.Kind);
+        var color = hurt ? Color.White : normal;
 
         switch (enemy.Spec.Kind)
         {
@@ -155,13 +168,67 @@ public static class CellDrawing
         }
     }
 
-    /// <summary>A giant amoeba with a crown of spikes; it turns white and shows a line before dashing.</summary>
+    /// <summary>
+    /// Draws a guardian: the warnings are the same for all, the body is different for each one.
+    /// A guardian without its own body gets the spiky amoeba.
+    /// </summary>
     private static void DrawGuardian(Renderer renderer, Vector2 center, float radius, Enemy enemy, Color color, float facing, float time)
     {
         if (enemy.IsWindingUp)
         {
-            renderer.DrawLine(center, center + Polar(facing, 420f), 10f, new Color(255, 70, 70) * 0.35f);
+            var direction = enemy.ChargeDirection;
+            renderer.DrawLine(center, center + new Vector2(direction.X, direction.Y) * 420f, 10f, new Color(255, 70, 70) * 0.35f);
             color = time * 10f % 1f < 0.5f ? Color.White : color;
+        }
+
+        if (enemy.IsPulling)
+        {
+            // Rings that shrink toward the body: the picture of the suction.
+            for (var i = 0; i < 4; i++)
+            {
+                var phase = (time * 1.4f + i * 0.25f) % 1f;
+                renderer.DrawArc(center, radius + (1f - phase) * 260f, 1f, 3f, color * (0.7f * phase));
+            }
+        }
+
+        switch (enemy.Guardian?.Id)
+        {
+            case "GiantNeutrophil":
+                DrawGiantNeutrophil(renderer, center, radius, color, facing, time);
+                break;
+            case "DustCell":
+                DrawDustCell(renderer, center, radius, color, time);
+                break;
+            case "PeyerSentinel":
+                DrawPeyerSentinel(renderer, center, radius, color, time);
+                break;
+            case "KupfferCell":
+                DrawKupfferCell(renderer, center, radius, color, time);
+                break;
+            case "MicrogliaPrime":
+                DrawMicroglia(renderer, center, radius, color, time);
+                break;
+            default:
+                DrawSpikyAmoeba(renderer, center, radius, enemy, color, time);
+                break;
+        }
+
+        // Eyes: a guardian should look at you.
+        foreach (var side in new[] { 0.45f, -0.45f })
+        {
+            var eye = center + Polar(facing + side, radius * 0.55f);
+            renderer.FillCircle(eye, radius * 0.2f, Outline);
+            renderer.FillCircle(eye, radius * 0.17f, Color.White);
+            renderer.FillCircle(eye + Polar(facing, radius * 0.06f), radius * 0.08f, Outline);
+        }
+    }
+
+    /// <summary>A crown of spikes; it swells while waiting for the heart to beat.</summary>
+    private static void DrawSpikyAmoeba(Renderer renderer, Vector2 center, float radius, Enemy enemy, Color color, float time)
+    {
+        if (enemy.IsWaitingForBeat)
+        {
+            radius *= 1.05f + 0.1f * MathF.Sin(time * 14f);
         }
 
         for (var i = 0; i < 12; i++)
@@ -173,14 +240,113 @@ public static class CellDrawing
 
         DrawAmoeba(renderer, center, radius * 0.92f, 9, color, time);
         renderer.FillCircle(center, radius * 0.55f, new Color(120, 30, 60));
+    }
 
-        // Eyes: a guardian should look at you.
-        foreach (var side in new[] { 0.45f, -0.45f })
+    /// <summary>A white cell with a nucleus of five lobes in a chain, dragging threads of its nets.</summary>
+    private static void DrawGiantNeutrophil(Renderer renderer, Vector2 center, float radius, Color color, float facing, float time)
+    {
+        for (var i = 0; i < 5; i++)
         {
-            var eye = center + Polar(facing + side, radius * 0.5f);
-            renderer.FillCircle(eye, radius * 0.17f, Color.White);
-            renderer.FillCircle(eye + Polar(facing, radius * 0.06f), radius * 0.08f, Outline);
+            var angle = facing + MathF.PI + (i - 2) * 0.35f + 0.1f * MathF.Sin(time * 4f + i);
+            renderer.DrawLine(center, center + Polar(angle, radius + 26f), 3f, color * 0.6f);
         }
+
+        DrawBody(renderer, center, radius, color);
+        for (var i = 0; i < 9; i++)
+        {
+            renderer.FillCircle(center + Polar(i * 2.4f, radius * 0.8f), radius * 0.06f, new Color(200, 150, 190));
+        }
+
+        for (var i = 0; i < 5; i++)
+        {
+            renderer.FillCircle(center + Polar(facing + MathF.PI + (i - 2) * 0.95f, radius * 0.4f), radius * 0.26f, Nucleus);
+        }
+    }
+
+    /// <summary>A gray amoeba full of swallowed dust, with particles in orbit.</summary>
+    private static void DrawDustCell(Renderer renderer, Vector2 center, float radius, Color color, float time)
+    {
+        DrawAmoeba(renderer, center, radius, 6, color, time * 0.6f);
+        for (var i = 0; i < 14; i++)
+        {
+            renderer.FillCircle(center + Polar(i * 2.4f + time * 0.2f, radius * (0.15f + 0.05f * i)), 3f + i % 4 * 2f, new Color(62, 56, 66));
+        }
+
+        for (var i = 0; i < 10; i++)
+        {
+            var angle = time * (0.8f + 0.1f * (i % 3)) + i * MathF.Tau / 10f;
+            renderer.FillCircle(center + Polar(angle, radius + 14f + i % 3 * 8f), 3f + i % 3, color * 0.8f);
+        }
+    }
+
+    /// <summary>A transparent dome with small immune cells waiting inside.</summary>
+    private static void DrawPeyerSentinel(Renderer renderer, Vector2 center, float radius, Color color, float time)
+    {
+        for (var i = 0; i < 16; i++)
+        {
+            var bump = center + Polar(i * MathF.Tau / 16f + time * 0.15f, radius);
+            renderer.FillCircle(bump, radius * 0.17f + 3f, Outline);
+            renderer.FillCircle(bump, radius * 0.17f, color);
+        }
+
+        renderer.FillCircle(center, radius, color);
+        renderer.FillCircle(center, radius * 0.86f, Color.Lerp(color, Outline, 0.65f));
+        for (var i = 0; i < 8; i++)
+        {
+            var place = center + Polar(i * 2.4f - time * 0.5f, radius * (0.2f + 0.06f * i));
+            renderer.FillCircle(place, radius * 0.13f, ColorOf(EnemyKind.Neutrophil));
+            renderer.FillCircle(place, radius * 0.07f, Nucleus);
+        }
+    }
+
+    /// <summary>A star: the real cell also stretches its arms across the vessels of the liver.</summary>
+    private static void DrawKupfferCell(Renderer renderer, Vector2 center, float radius, Color color, float time)
+    {
+        for (var pass = 0; pass < 2; pass++)
+        {
+            var border = pass == 0 ? 3f : 0f;
+            var tint = pass == 0 ? Outline : color;
+            for (var arm = 0; arm < 6; arm++)
+            {
+                var angle = arm * MathF.Tau / 6f + time * 0.35f;
+                for (var i = 1; i <= 5; i++)
+                {
+                    var bend = 0.12f * MathF.Sin(time * 3f + arm - i * 0.6f);
+                    renderer.FillCircle(center + Polar(angle + bend, radius * (0.4f + i * 0.2f)), radius * (0.36f - i * 0.055f) + border, tint);
+                }
+            }
+
+            renderer.FillCircle(center, radius * 0.72f + border, tint);
+        }
+
+        renderer.FillCircle(center, radius * 0.42f, new Color(90, 40, 30));
+    }
+
+    /// <summary>A small body with long arms that fork, like the branches of real microglia.</summary>
+    private static void DrawMicroglia(Renderer renderer, Vector2 center, float radius, Color color, float time)
+    {
+        for (var pass = 0; pass < 2; pass++)
+        {
+            var border = pass == 0 ? 6f : 0f;
+            var tint = pass == 0 ? Outline : color;
+            for (var arm = 0; arm < 8; arm++)
+            {
+                var angle = arm * MathF.Tau / 8f + 0.12f * MathF.Sin(time * 2f + arm * 1.7f);
+                var elbow = center + Polar(angle, radius * 1.05f);
+                renderer.DrawLine(center, elbow, 9f + border, tint);
+                foreach (var fork in new[] { 0.45f, -0.45f })
+                {
+                    var tip = elbow + Polar(angle + fork + 0.15f * MathF.Sin(time * 3f + arm), radius * 0.5f);
+                    renderer.DrawLine(elbow, tip, 5f + border, tint);
+                    renderer.FillCircle(tip, 4f + border / 2f, tint);
+                }
+            }
+
+            renderer.FillCircle(center, radius * 0.75f + border / 2f, tint);
+        }
+
+        renderer.FillCircle(center, radius * 0.45f, new Color(70, 30, 110));
+        renderer.FillCircle(center, radius * (0.2f + 0.05f * MathF.Sin(time * 5f)), new Color(255, 120, 220));
     }
 
     /// <summary>A round body with bumps that move slowly.</summary>

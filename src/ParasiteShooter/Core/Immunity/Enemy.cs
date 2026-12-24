@@ -65,6 +65,12 @@ public sealed class Enemy
     /// <summary>True while a guardian dashes.</summary>
     public bool IsCharging => ChargeTime > 0f;
 
+    /// <summary>True while a guardian sucks the parasite closer.</summary>
+    public bool IsPulling => PullTime > 0f;
+
+    /// <summary>True while a guardian waits for the heart to beat.</summary>
+    public bool IsWaitingForBeat => BeatRings > 0;
+
     /// <summary>Radius of the body.</summary>
     public float Radius => Spec.Radius;
 
@@ -87,7 +93,16 @@ public sealed class Enemy
     internal float ChargeTime { get; set; }
 
     /// <summary>Direction of the dash.</summary>
-    internal Vector2 ChargeDirection { get; set; }
+    public Vector2 ChargeDirection { get; internal set; }
+
+    /// <summary>Seconds left of the suction.</summary>
+    internal float PullTime { get; set; }
+
+    /// <summary>Rings still to be released, one per heartbeat.</summary>
+    internal int BeatRings { get; set; }
+
+    /// <summary>Seconds until the next ring, in organs without a heartbeat.</summary>
+    internal float BeatTimer { get; set; }
 
     /// <summary>Shots left in a spiral.</summary>
     internal int SpiralShots { get; set; }

@@ -16,8 +16,9 @@ Each organ changes **one** thing, so the player learns it before the next one ar
 | Liver | Dense caves | Toxin clouds | All together | Kupffer Cell |
 | Brain | Open caves | Slow pulses and toxins | All together | Microglia Prime |
 
-The bloodstream guardian has a single attack. Each later guardian mixes more of them, and the
-last one uses all five.
+Every guardian has its own body, size and signature attack
+([chapter 2](../02-simulation/README.md#behaviors)). The first one alternates only two attacks;
+the last one has five and, when weak, uses them in pairs.
 
 ## Maps from a number
 
@@ -80,12 +81,12 @@ The table shows victories on the first try and, in parentheses, over all attempt
 
 | | Beginner | Average | Expert |
 |---|---|---|---|
-| Bloodstream | 84% (83%) | 88% (88%) | 96% (96%) |
-| Heart | 66% (74%) | 82% (84%) | 90% (91%) |
-| Lungs | 38% (52%) | 78% (82%) | 82% (85%) |
-| Intestines | 40% (57%) | 72% (77%) | 80% (82%) |
-| Liver | 40% (45%) | 64% (66%) | 76% (74%) |
-| Brain | 9% (27%) | 50% (51%) | 56% (56%) |
+| Bloodstream | 85% (84%) | 90% (90%) | 96% (96%) |
+| Heart | 63% (73%) | 83% (85%) | 86% (88%) |
+| Lungs | 43% (56%) | 79% (82%) | 84% (85%) |
+| Intestines | 42% (59%) | 76% (79%) | 78% (82%) |
+| Liver | 36% (46%) | 64% (67%) | 76% (77%) |
+| Brain | 21% (34%) | 53% (52%) | 64% (63%) |
 | Survival: median waves | 4 | 14 | 24 |
 
 How to read it:

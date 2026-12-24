@@ -18,7 +18,7 @@ que ele foi construído assim.
   você lento com toxinas e o cérebro combina tudo.
 - **Um sistema imunológico baseado em biologia real:** neutrófilos perseguem, anticorpos
   grudam em você, macrófagos aguentam muito dano, células T atiram e mastócitos explodem.
-  Cada órgão tem o seu guardião.
+- **Seis guardiões:** cada órgão tem um chefe com corpo e golpe exclusivos.
 - **Evolução:** colete biomassa e gaste em seis melhorias com três níveis cada.
 - **Sobrevivência:** ondas infinitas, uma melhoria após cada onda, um guardião a cada cinco
   ondas e um recorde para bater.

@@ -16,8 +16,9 @@ Cada órgão muda **uma** coisa, para o jogador aprendê-la antes da próxima.
 | Fígado | Cavernas densas | Nuvens de toxina | Todos juntos | Célula de Kupffer |
 | Cérebro | Cavernas abertas | Pulsos lentos e toxinas | Todos juntos | Micróglia Suprema |
 
-O guardião da corrente sanguínea tem um único ataque. Os seguintes misturam cada vez mais, e
-o último usa os cinco.
+Cada guardião tem corpo, tamanho e golpe exclusivos
+([capítulo 2](../02-simulation/README.pt-BR.md#comportamentos)). O primeiro alterna só dois
+ataques; o último tem cinco e, quando fraco, usa dois por vez.
 
 ## Mapas a partir de um número
 
@@ -84,12 +85,12 @@ A tabela mostra as vitórias na primeira tentativa e, entre parênteses, em toda
 
 | | Iniciante | Médio | Experiente |
 |---|---|---|---|
-| Corrente sanguínea | 84% (83%) | 88% (88%) | 96% (96%) |
-| Coração | 66% (74%) | 82% (84%) | 90% (91%) |
-| Pulmões | 38% (52%) | 78% (82%) | 82% (85%) |
-| Intestinos | 40% (57%) | 72% (77%) | 80% (82%) |
-| Fígado | 40% (45%) | 64% (66%) | 76% (74%) |
-| Cérebro | 9% (27%) | 50% (51%) | 56% (56%) |
+| Corrente sanguínea | 85% (84%) | 90% (90%) | 96% (96%) |
+| Coração | 63% (73%) | 83% (85%) | 86% (88%) |
+| Pulmões | 43% (56%) | 79% (82%) | 84% (85%) |
+| Intestinos | 42% (59%) | 76% (79%) | 78% (82%) |
+| Fígado | 36% (46%) | 64% (67%) | 76% (77%) |
+| Cérebro | 21% (34%) | 53% (52%) | 64% (63%) |
 | Sobrevivência: mediana de ondas | 4 | 14 | 24 |
 
 Como ler:

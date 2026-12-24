@@ -34,12 +34,16 @@ linhas menores.
 Guardiões são uma linha de dados:
 
 ```csharp
-new GuardianSpec("DustCell", 130f, 70f, 2.5f, new[] { GuardianAttack.Fan, GuardianAttack.Summon })
+new GuardianSpec("DustCell", 130f, 70f, 2.5f,
+    new[] { GuardianAttack.Dust, GuardianAttack.Fan, GuardianAttack.Summon }, Radius: 56f)
 ```
 
-Os valores são identificador, vida, velocidade, segundos entre ataques e a lista de ataques.
-Para um ataque novo, adicione um valor a `GuardianAttack` e um caso a
+Os valores são identificador, vida, velocidade, segundos entre ataques, a lista de ataques e o
+tamanho. Para um ataque novo, adicione um valor a `GuardianAttack` e um caso a
 `ImmuneSystem.StartAttack`.
+
+Para um corpo próprio, adicione a cor dele a `CellDrawing.ColorOf(GuardianSpec)` e um caso a
+`CellDrawing.DrawGuardian`. Sem isso, ele recebe a ameba vermelha com espinhos.
 
 ## Adicionar uma melhoria
 

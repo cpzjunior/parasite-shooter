@@ -44,6 +44,9 @@ public interface IWorldView
     /// <summary>Shots in the air.</summary>
     IReadOnlyList<Projectile> Projectiles { get; }
 
+    /// <summary>Nets dropped by guardians.</summary>
+    IReadOnlyList<Web> Webs { get; }
+
     /// <summary>Biomass floating around.</summary>
     IReadOnlyList<Pickup> Pickups { get; }
 
@@ -99,6 +102,8 @@ public sealed class World : IWorldView
 
     private const float MaxSpawnDistance = 1300f;
     private const float PickupPullSpeed = 520f;
+    private const float FragmentSpeed = 230f;
+    private const float FragmentLifeSeconds = 1.6f;
 
     /// <summary>
     /// Shots move in two half steps: 640 / 60 / 2 = 5.3 units, less than their radius (6),
@@ -111,6 +116,7 @@ public sealed class World : IWorldView
     private readonly ImmuneSystem _immunity;
     private readonly List<Enemy> _enemies = new();
     private readonly List<Projectile> _projectiles = new();
+    private readonly List<Web> _webs = new();
     private readonly List<Pickup> _pickups = new();
     private readonly List<TargetCell> _targets;
     private int _beats;
@@ -163,6 +169,9 @@ public sealed class World : IWorldView
     public IReadOnlyList<Projectile> Projectiles => _projectiles;
 
     /// <inheritdoc />
+    public IReadOnlyList<Web> Webs => _webs;
+
+    /// <inheritdoc />
     public IReadOnlyList<Pickup> Pickups => _pickups;
 
     /// <inheritdoc />
@@ -188,6 +197,9 @@ public sealed class World : IWorldView
 
     /// <summary>The only source of chance of the run, so a seed replays it exactly.</summary>
     internal Random Random { get; }
+
+    /// <summary>True only in the step in which a heartbeat starts pushing.</summary>
+    internal bool IsBeatStep { get; private set; }
 
     /// <summary>Paths of the immune cells to the parasite.</summary>
     internal FlowField PathToParasite { get; }
@@ -269,8 +281,13 @@ public sealed class World : IWorldView
     /// <summary>Adds a common cell at a position.</summary>
     /// <param name="kind">Which cell.</param>
     /// <param name="position">Where.</param>
-    internal void SpawnAt(EnemyKind kind, Vector2 position) =>
-        _enemies.Add(new Enemy(EnemyCatalog.Get(kind), position, Rules.EnemyHealth, Rules.EnemyDamage));
+    /// <returns>The new cell.</returns>
+    internal Enemy SpawnAt(EnemyKind kind, Vector2 position)
+    {
+        var enemy = new Enemy(EnemyCatalog.Get(kind), position, Rules.EnemyHealth, Rules.EnemyDamage);
+        _enemies.Add(enemy);
+        return enemy;
+    }
 
     /// <summary>Adds a guardian and announces it.</summary>
     /// <param name="guardian">Which guardian.</param>
@@ -285,6 +302,10 @@ public sealed class World : IWorldView
     /// <summary>Adds a shot.</summary>
     /// <param name="projectile">The shot.</param>
     internal void Launch(Projectile projectile) => _projectiles.Add(projectile);
+
+    /// <summary>Drops a net.</summary>
+    /// <param name="position">Where.</param>
+    internal void DropWeb(Vector2 position) => _webs.Add(new Web(position));
 
     /// <summary>Hurts the parasite, unless it is still protected.</summary>
     /// <param name="damage">Health to take.</param>
@@ -323,7 +344,8 @@ public sealed class World : IWorldView
     private void AnnounceHeartBeat()
     {
         var beats = Rules.Current.BeatCount(Time);
-        if (beats != _beats)
+        IsBeatStep = beats != _beats;
+        if (IsBeatStep)
         {
             _beats = beats;
             _events.Publish(default(HeartBeat));
@@ -344,12 +366,19 @@ public sealed class World : IWorldView
             }
         }
 
+        Parasite.IsTangled = false;
+        foreach (var web in _webs)
+        {
+            web.Age += step;
+            Parasite.IsTangled |= web.IsActive && Vector2.Distance(web.Position, Parasite.Position) < Web.Radius;
+        }
+
         if (Parasite.IsBurning)
         {
             Parasite.Burn(AcidDamagePerSecond * Rules.EnemyDamage * step);
         }
 
-        Parasite.Move(command, CurrentAt(Parasite.Position), Map, step);
+        Parasite.Move(command, CurrentAt(Parasite.Position) + _immunity.PullOnParasite(), Map, step);
         if (command.Fire && Parasite.FireTimer <= 0f)
         {
             Fire();
@@ -399,18 +428,19 @@ public sealed class World : IWorldView
     {
         if (!projectile.FromParasite)
         {
-            if (!Touches(projectile.Position, Projectile.Radius, Parasite.Position, Parasite.Radius))
+            if (!Touches(projectile.Position, projectile.Radius, Parasite.Position, Parasite.Radius))
             {
                 return false;
             }
 
+            projectile.Fragments = 0;
             HurtParasite(projectile.Damage);
             return true;
         }
 
         foreach (var enemy in _enemies)
         {
-            if (!enemy.IsDead && Touches(projectile.Position, Projectile.Radius, enemy.Position, enemy.Radius))
+            if (!enemy.IsDead && Touches(projectile.Position, projectile.Radius, enemy.Position, enemy.Radius))
             {
                 // Big cells barely move: the push shrinks with the radius.
                 enemy.Knockback += Vector2.Normalize(projectile.Velocity) * (1800f / enemy.Radius);
@@ -420,6 +450,23 @@ public sealed class World : IWorldView
         }
 
         return false;
+    }
+
+    /// <summary>Replaces the dust balls that ended in this step with a circle of smaller shots.</summary>
+    private void BreakDust()
+    {
+        foreach (var dust in _projectiles.FindAll(projectile => projectile.LifeSeconds <= 0f && projectile.Fragments > 0))
+        {
+            // One step back: a ball that hit a wall must break in front of it, not inside.
+            var center = dust.Position - dust.Velocity * 0.1f;
+            for (var i = 0; i < dust.Fragments; i++)
+            {
+                var direction = Vector2.TransformNormal(Vector2.UnitX, Matrix3x2.CreateRotation(MathF.Tau * i / dust.Fragments));
+                Launch(new Projectile(center, direction * FragmentSpeed, dust.Damage, fromParasite: false, FragmentLifeSeconds));
+            }
+
+            _events.Publish(new EnemyFired(center));
+        }
     }
 
     /// <summary>Biomass drifts with the current until the parasite attracts it.</summary>
@@ -507,6 +554,8 @@ public sealed class World : IWorldView
     private void RemoveFinished()
     {
         _enemies.RemoveAll(enemy => enemy.IsDead);
+        _webs.RemoveAll(web => web.Age >= Web.LifeSeconds);
+        BreakDust();
         _projectiles.RemoveAll(projectile => projectile.LifeSeconds <= 0f);
         _pickups.RemoveAll(pickup => pickup.IsCollected);
     }

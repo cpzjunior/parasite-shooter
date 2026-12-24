@@ -32,11 +32,16 @@ Step-by-step guides for the most common changes, with the files each one touches
 Guardians are one line of data:
 
 ```csharp
-new GuardianSpec("DustCell", 130f, 70f, 2.5f, new[] { GuardianAttack.Fan, GuardianAttack.Summon })
+new GuardianSpec("DustCell", 130f, 70f, 2.5f,
+    new[] { GuardianAttack.Dust, GuardianAttack.Fan, GuardianAttack.Summon }, Radius: 56f)
 ```
 
-The values are identifier, health, speed, seconds between attacks and the attack list. For a
-new attack, add a value to `GuardianAttack` and a case to `ImmuneSystem.StartAttack`.
+The values are identifier, health, speed, seconds between attacks, the attack list and the
+size. For a new attack, add a value to `GuardianAttack` and a case to
+`ImmuneSystem.StartAttack`.
+
+For its own body, add its color to `CellDrawing.ColorOf(GuardianSpec)` and a case to
+`CellDrawing.DrawGuardian`. Without them, it gets the red spiky amoeba.
 
 ## Add an upgrade
 

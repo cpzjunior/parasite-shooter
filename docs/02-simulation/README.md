@@ -98,6 +98,21 @@ and get stuck.
 Below half health, guardians wait 35% less between attacks. Before a dash they stop for 0.6 s, flash and
 show the direction: a strong attack is fair when it can be read.
 
+Each guardian opens with a signature attack, designed around one question:
+
+| Guardian | Signature | The question it asks |
+|---|---|---|
+| Giant Neutrophil | Three nets that take half of your speed, 0.6 s after landing | Can you leave in time? |
+| Cardiac Macrophage | A ring of shots on each of the next two heartbeats | Can you follow a rhythm? |
+| Dust Cell | Slow balls that break into 7 shots | Can you look at two threats at once? |
+| Peyer's Sentinel | Four antibodies thrown at you | Can you clean up fast? |
+| Kupffer Cell | Suction for 1.7 s, weaker than your own speed | Can you swim the other way? |
+| Microglia Prime | Two attacks at once below half health | Can you combine everything? |
+
+The ring of the Cardiac Macrophage does not have its own timer: it waits for the same
+`HeartBeat` that pushes the player. In survival the arena may have no pulse, so a 1.2 s timer
+replaces it.
+
 ## Protection after damage
 
 After a hit, the parasite cannot be hurt for 0.55 s, and it blinks. Without this, touching a

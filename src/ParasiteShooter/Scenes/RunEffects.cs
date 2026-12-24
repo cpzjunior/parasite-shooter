@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Microsoft.Xna.Framework;
 using ParasiteShooter.Audio;
 using ParasiteShooter.Core;
 using ParasiteShooter.Core.Events;
@@ -48,7 +49,7 @@ public sealed class RunEffects : IDisposable
         On<EnemyHit>(e =>
         {
             Play(SoundCue.EnemyHit, e.Position);
-            Particles.Burst(e.Position, 3, 140f, 5f, CellDrawing.ColorOf(e.Kind));
+            Particles.Burst(e.Position, 3, 140f, 5f, ColorOf(e.Kind));
         });
         On<EnemyDestroyed>(OnEnemyDestroyed);
         On<ParasiteHurt>(e =>
@@ -141,12 +142,18 @@ public sealed class RunEffects : IDisposable
     {
         var isGuardian = e.Kind == EnemyKind.Guardian;
         Play(isGuardian ? SoundCue.Explosion : SoundCue.EnemyDestroyed, e.Position, e.Radius > 25f ? -0.4f : 0f);
-        Particles.Burst(e.Position, isGuardian ? 120 : 14, isGuardian ? 600f : 240f, e.Radius * 0.4f, CellDrawing.ColorOf(e.Kind));
+        Particles.Burst(e.Position, isGuardian ? 120 : 14, isGuardian ? 600f : 240f, e.Radius * 0.4f, ColorOf(e.Kind));
         if (isGuardian)
         {
             Shake(16f);
         }
     }
+
+    /// <summary>Color of the particles of a cell. Destroyed cells are still listed during the event.</summary>
+    private Color ColorOf(EnemyKind kind) =>
+        kind == EnemyKind.Guardian && _world.Guardian?.Guardian is { } guardian
+            ? CellDrawing.ColorOf(guardian)
+            : CellDrawing.ColorOf(kind);
 
     /// <summary>Shakes the camera, unless the player turned motion effects off.</summary>
     private void Shake(float strength)

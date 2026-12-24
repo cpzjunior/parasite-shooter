@@ -101,6 +101,21 @@ public enum GuardianAttack
 
     /// <summary>Calls smaller cells.</summary>
     Summon,
+
+    /// <summary>Drops sticky nets around the parasite. Real neutrophils do this too (NETs).</summary>
+    Web,
+
+    /// <summary>Waits for the next two heartbeats and releases a ring of shots on each.</summary>
+    Beat,
+
+    /// <summary>Slow dust balls that break into smaller shots.</summary>
+    Dust,
+
+    /// <summary>Throws a handful of antibodies.</summary>
+    Volley,
+
+    /// <summary>Sucks the parasite closer; swimming away resists it.</summary>
+    Pull,
 }
 
 /// <summary>A guardian described as data: numbers plus the list of attacks it repeats in order.</summary>
@@ -109,16 +124,17 @@ public enum GuardianAttack
 /// <param name="Speed">Walking speed.</param>
 /// <param name="AttackSeconds">Pause between attacks; shorter below half health.</param>
 /// <param name="Attacks">Attacks, repeated in this order so players can learn the pattern.</param>
+/// <param name="Radius">Size of the body.</param>
+/// <param name="AttacksInPairs">True to use two attacks at once below half health.</param>
 public sealed record GuardianSpec(
     string Id,
     float Health,
     float Speed,
     float AttackSeconds,
-    IReadOnlyList<GuardianAttack> Attacks)
+    IReadOnlyList<GuardianAttack> Attacks,
+    float Radius,
+    bool AttacksInPairs = false)
 {
-    /// <summary>Size of every guardian.</summary>
-    public const float Radius = 50f;
-
     /// <summary>Contact damage before the organ's multiplier.</summary>
     public const float ContactDamage = 22f;
 

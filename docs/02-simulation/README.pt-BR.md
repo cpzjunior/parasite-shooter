@@ -101,6 +101,21 @@ Guardiões com menos de metade da vida esperam 35% menos entre os ataques. Antes
 investida, eles param por 0,6 s, piscam e mostram a direção: um ataque forte é justo quando
 pode ser lido.
 
+Cada guardião abre a luta com um golpe exclusivo, pensado em torno de uma pergunta:
+
+| Guardião | Golpe exclusivo | A pergunta que ele faz |
+|---|---|---|
+| Neutrófilo Gigante | Três redes que tiram metade da velocidade, 0,6 s após cair | Você sai a tempo? |
+| Macrófago Cardíaco | Um anel de tiros em cada um dos próximos dois batimentos | Você segue um ritmo? |
+| Célula de Poeira | Bolas lentas que se quebram em 7 tiros | Você olha duas ameaças ao mesmo tempo? |
+| Sentinela de Peyer | Quatro anticorpos arremessados | Você limpa a tela rápido? |
+| Célula de Kupffer | Sucção por 1,7 s, mais fraca que a sua velocidade | Você nada para o outro lado? |
+| Micróglia Suprema | Dois ataques ao mesmo tempo abaixo de metade da vida | Você combina tudo? |
+
+O anel do Macrófago Cardíaco não tem um relógio próprio: ele espera o mesmo `HeartBeat` que
+empurra o jogador. Na sobrevivência, a arena pode não ter pulso, então um temporizador de
+1,2 s o substitui.
+
 ## Proteção após o dano
 
 Depois de um golpe, o parasita não pode ser ferido por 0,55 s e fica piscando. Sem isso,

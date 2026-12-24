@@ -6,8 +6,11 @@ namespace ParasiteShooter.Core;
 /// <summary>A shot, from the parasite or from an immune cell.</summary>
 public sealed class Projectile
 {
-    /// <summary>Radius of every shot.</summary>
-    public const float Radius = 6f;
+    /// <summary>Radius of a normal shot.</summary>
+    public const float NormalRadius = 6f;
+
+    /// <summary>Radius of a shot that breaks into others.</summary>
+    public const float DustRadius = 12f;
 
     /// <summary>Creates a shot.</summary>
     /// <param name="position">Where it starts.</param>
@@ -15,8 +18,10 @@ public sealed class Projectile
     /// <param name="damage">Health taken by the hit.</param>
     /// <param name="fromParasite">Who fired it.</param>
     /// <param name="lifeSeconds">Time until it dissolves.</param>
-    public Projectile(Vector2 position, Vector2 velocity, float damage, bool fromParasite, float lifeSeconds)
+    /// <param name="fragments">Shots it breaks into when it dissolves or hits a wall.</param>
+    public Projectile(Vector2 position, Vector2 velocity, float damage, bool fromParasite, float lifeSeconds, int fragments = 0)
     {
+        Fragments = fragments;
         Position = position;
         Velocity = velocity;
         Damage = damage;
@@ -36,8 +41,43 @@ public sealed class Projectile
     /// <summary>True for the parasite's shots.</summary>
     public bool FromParasite { get; }
 
+    /// <summary>Shots it breaks into at the end; zero after hitting somebody.</summary>
+    public int Fragments { get; internal set; }
+
+    /// <summary>Radius.</summary>
+    public float Radius => Fragments > 0 ? DustRadius : NormalRadius;
+
     /// <summary>Seconds until it dissolves; zero or less means it must be removed.</summary>
     public float LifeSeconds { get; internal set; }
+}
+
+/// <summary>A sticky net on the floor. It takes a moment to form, so the player can leave.</summary>
+public sealed class Web
+{
+    /// <summary>Radius of every net.</summary>
+    public const float Radius = 66f;
+
+    /// <summary>Seconds before it starts to hold.</summary>
+    public const float FormingSeconds = 0.6f;
+
+    /// <summary>Total duration, in seconds.</summary>
+    public const float LifeSeconds = 5f;
+
+    /// <summary>Creates a net that is still forming.</summary>
+    /// <param name="position">Where.</param>
+    public Web(Vector2 position)
+    {
+        Position = position;
+    }
+
+    /// <summary>Center.</summary>
+    public Vector2 Position { get; }
+
+    /// <summary>Seconds since it was dropped.</summary>
+    public float Age { get; internal set; }
+
+    /// <summary>True once it slows down whoever touches it.</summary>
+    public bool IsActive => Age >= FormingSeconds;
 }
 
 /// <summary>A piece of biomass floating in the organ.</summary>

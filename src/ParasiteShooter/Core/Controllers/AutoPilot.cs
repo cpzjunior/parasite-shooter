@@ -145,6 +145,11 @@ public sealed class AutoPilot : IParasiteController
             }
         }
 
+        foreach (var web in world.Webs)
+        {
+            push += Away(position, web.Position, Web.Radius + 30f);
+        }
+
         foreach (var zone in world.Zones)
         {
             push += Away(position, zone.Center, zone.Radius + 40f);

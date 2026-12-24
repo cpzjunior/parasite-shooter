@@ -26,6 +26,9 @@ public sealed class Parasite
     /// <summary>Speed left inside a toxin cloud.</summary>
     public const float ToxinSpeed = 0.55f;
 
+    /// <summary>Speed left inside a neutrophil's net.</summary>
+    public const float WebSpeed = 0.5f;
+
     /// <summary>How fast the speed reaches its target: higher is snappier.</summary>
     private const float Responsiveness = 14f;
 
@@ -65,17 +68,21 @@ public sealed class Parasite
     /// <summary>True while inside a toxin cloud.</summary>
     public bool IsPoisoned { get; internal set; }
 
+    /// <summary>True while caught in a net.</summary>
+    public bool IsTangled { get; internal set; }
+
     /// <summary>True while touching acid.</summary>
     public bool IsBurning { get; internal set; }
 
     /// <summary>Seconds until the next shot is allowed.</summary>
     internal float FireTimer { get; set; }
 
-    /// <summary>Top speed after antibodies and toxins.</summary>
+    /// <summary>Top speed after antibodies, toxins and nets.</summary>
     public float CurrentSpeed =>
         Stats.Speed
         * (1f - MathF.Min(MaxAntibodySlow, Antibodies * SlowPerAntibody))
-        * (IsPoisoned ? ToxinSpeed : 1f);
+        * (IsPoisoned ? ToxinSpeed : 1f)
+        * (IsTangled ? WebSpeed : 1f);
 
     /// <summary>Moves and turns according to a command, pushed by the current and stopped by walls.</summary>
     /// <param name="command">What the controller wants.</param>
