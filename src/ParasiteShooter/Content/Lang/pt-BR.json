@@ -135,5 +135,6 @@
   "capture.recordingStarted": "Gravação iniciada",
   "capture.videoSaved": "Vídeo salvo",
   "capture.ffmpegMissing": "ffmpeg não encontrado: instale-o para gravar vídeos",
-  "capture.failed": "A captura falhou"
+  "capture.failed": "A captura falhou",
+  "saves.temporary": "Os saves estão em uma pasta temporária e podem se perder"
 }

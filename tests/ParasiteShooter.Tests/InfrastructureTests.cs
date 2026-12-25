@@ -255,6 +255,64 @@ public class JsonFileStoreTests : IDisposable
     }
 }
 
+public class SaveFolderTests : IDisposable
+{
+    private readonly string _root = Path.Combine(Path.GetTempPath(), "parasite-shooter-folders-" + Guid.NewGuid());
+
+    private string Place(string name) => Path.Combine(_root, name);
+
+    public void Dispose()
+    {
+        if (Directory.Exists(_root))
+        {
+            Directory.Delete(_root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void The_first_place_that_works_is_used_and_nothing_is_left_behind()
+    {
+        var folder = SaveFolder.Choose(new[] { () => Place("first"), () => Place("second") }, Place("temporary"));
+
+        Assert.Equal(new SaveFolder(Path.Combine(Place("first"), SaveFolder.FolderName), IsTemporary: false), folder);
+        Assert.Empty(Directory.GetFileSystemEntries(folder.FullPath));
+        Assert.False(Directory.Exists(Place("second")));
+    }
+
+    [Fact]
+    public void Empty_failing_and_unusable_places_are_skipped()
+    {
+        Directory.CreateDirectory(_root);
+        File.WriteAllText(Place("file"), "a file cannot hold a folder");
+
+        var folder = SaveFolder.Choose(
+            new Func<string>[]
+            {
+                () => string.Empty,
+                () => throw new UnauthorizedAccessException(),
+                () => throw new IOException(),
+                () => Place("file"),
+                () => Place("home"),
+            },
+            Place("temporary"));
+
+        Assert.False(folder.IsTemporary);
+        Assert.StartsWith(Place("home"), folder.FullPath, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Without_any_place_saves_are_temporary_but_still_work()
+    {
+        var folder = SaveFolder.Choose(new[] { () => string.Empty }, Place("temporary"));
+        var store = new JsonFileStore<GameSettings>(folder.PathOf("settings.json"));
+
+        store.Save(new GameSettings { MusicVolume = 10 });
+
+        Assert.True(folder.IsTemporary);
+        Assert.Equal(10, store.Load().MusicVolume);
+    }
+}
+
 public class ToneGeneratorTests
 {
     [Fact]

@@ -10,4 +10,4 @@ Difficulty: include `Core/**/*.cs` in a console project and play seeds with `Aut
 
 Capture: F2 writes a 1280x720 PNG to `Pictures/Parasite Shooter`; F3 toggles a silent H.264 60 fps MP4 in `Videos/Parasite Shooter` by piping raw RGBA frames to ffmpeg, which must be on the PATH. Missing special folders fall back to the home folder. Closing the window finishes the file; killing the process may corrupt it.
 
-Release: keep `<Version>` in the csproj equal to `GameInfo.Version`, then run `scripts/publish.ps1` (PowerShell 7; `-Runtimes`, `-SkipTests`).
+Release: keep `<Version>` in the csproj equal to `GameInfo.Version`, then run `scripts/publish.ps1` (PowerShell 7.4+, copied unchanged from the skill; `-Runtimes`, `-SkipTests`); one self-contained package per runtime (Windows `.zip`, Linux and macOS `.tar.gz`, each x64 and ARM64); tag `v<version>`.

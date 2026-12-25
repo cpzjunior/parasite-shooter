@@ -17,12 +17,12 @@ It implements the concept from https://github.com/cpzjunior/project-ideas/tree/m
 * Organs, enemies, guardians and upgrades are data: `OrganCatalog`, `EnemyCatalog`, `GuardianSpec`, `UpgradeKind` with `ParasiteStats.From`.
 * Units: 1 world unit = 1 pixel of the 1280x720 virtual screen; tiles are 64 units; maps are 40x25 tiles. `Rendering/Camera.cs` is the only converter between world and screen.
 * Randomness: map seed = campaign seed + organ index * 7919; each run has its own spawn seed; `World.Random` is the only source of chance in a run. `Random.Shared` appears only in seeds and decoration.
-* Saves: `settings.json` and `campaign.json` in the application data folder, under `ParasiteShooter`; sanitized on load.
+* Saves: `settings.json` and `campaign.json` in the folder chosen by `SaveFolder.Find` (application data, else home, else temporary with an on-screen warning); sanitized on load.
 * Texts: `src/ParasiteShooter/Content/Lang/{en,pt-BR,es,it,de}.json`; tests enforce equal keys, equal placeholders, enum-derived keys and Latin-1 only.
 * F2 saves a PNG and F3 records an MP4 (needs ffmpeg on the PATH) in Debug and Release builds. F9 wins a campaign run and F10 loses any run, Debug only.
 * Media: eight in-game screenshots (PNG, 1280x720, F2, English UI) in `docs/media/images/`, shown in the README: infection, acid, guardian, survival-upgrade, menu, campaign, evolution, result. The combat scenes were played by `AutoPilot`.
 * Videos: three silent gameplay recordings (MP4, H.264, 1280x720, 60 fps, F3) in `docs/media/videos/`, of the Bloodstream (145254), its guardian (145408) and the Heart (145446). Their covers are `docs/media/images/video-{bloodstream,guardian,heart}.png`, frames extracted from the videos.
-* Releases: `scripts/publish.ps1` (PowerShell 7) checks `<Version>` against `GameInfo.Version`, runs the tests and zips self-contained builds to `artifacts/release/<version>/`.
+* Releases: `scripts/publish.ps1` (PowerShell 7.4+) checks `<Version>` against `GameInfo.Version`, runs the tests and writes one self-contained package per runtime (Windows `.zip`, Linux and macOS `.tar.gz`, each x64 and ARM64) to `artifacts/release/<version>/`.
 * Code comments are in English. Human docs exist in en and pt-BR; agent docs in `*.ai.md`.
 * License: MIT. Contribution rules for agents: `CONTRIBUTING.ai.md`.
 
