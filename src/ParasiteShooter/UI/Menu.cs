@@ -10,11 +10,14 @@ namespace ParasiteShooter.UI;
 /// <summary>
 /// Vertical menu usable with keyboard, gamepad and mouse at the same time.
 /// Adjustable rows: left/right keys, mouse wheel, or clicking the left/right half of the row.
+/// With a finger, rows are too small to hit safely: a tap only selects, and large buttons at the
+/// sides (see <see cref="TouchLayout"/>) move, change values, confirm and go back.
 /// Every screen of the game is built from one or more of these.
 /// </summary>
 public sealed class Menu
 {
     private readonly List<MenuItem> _items = new();
+    private bool _showsButtons;
 
     /// <summary>Horizontal center of the menu.</summary>
     public float CenterX { get; init; } = 640f;
@@ -62,35 +65,48 @@ public sealed class Menu
             return;
         }
 
-        if (input.MenuUp)
+        _showsButtons = input.UsingTouch;
+        var button = _showsButtons ? TouchLayout.PressedMenuButton(input.Touches, ButtonShift) : null;
+
+        if (HasOneChoice && button != MenuButton.Confirm)
+        {
+            button = null;
+        }
+
+        if (button == MenuButton.Up || input.MenuUp)
         {
             MoveSelection(-1, audio);
         }
-        else if (input.MenuDown)
+        else if (button == MenuButton.Down || input.MenuDown)
         {
             MoveSelection(1, audio);
         }
 
-        if (Selected.IsAdjustable && (input.MenuLeft || input.MenuRight))
+        var left = button == MenuButton.Left || input.MenuLeft;
+        var right = button == MenuButton.Right || input.MenuRight;
+        if (Selected.IsAdjustable && (left || right))
         {
-            Selected.Adjust(input.MenuLeft ? -1 : 1);
+            Selected.Adjust(left ? -1 : 1);
             audio.Play(SoundCue.MenuMove);
         }
 
-        if (input.Confirm)
+        if (button == MenuButton.Confirm || input.Confirm)
         {
             ActivateSelected(audio);
             return;
         }
 
-        if (input.Back && OnBack is not null)
+        if ((button == MenuButton.Back || input.Back) && OnBack is not null)
         {
             audio.Play(SoundCue.MenuBack);
             OnBack();
             return;
         }
 
-        UpdateMouse(input, audio);
+        if (button is null)
+        {
+            UpdateMouse(input, audio);
+        }
     }
 
     /// <summary>Draws every row; the selected one gets a highlight bar.</summary>
@@ -125,6 +141,70 @@ public sealed class Menu
             var shownValue = item.IsAdjustable ? $"<  {value}  >" : value;
             renderer.DrawText(font, shownValue, new Vector2(row.Right - 24, textY), color, TextAlign.Right, TextScale);
         }
+
+        if (_showsButtons)
+        {
+            DrawButtons(renderer);
+        }
+    }
+
+    /// <summary>The buttons sit beside the rows, so they go down with a menu at the bottom of the screen.</summary>
+    private float ButtonShift => Top >= 480f ? TouchLayout.LowMenuShift : 0f;
+
+    /// <summary>With a single row there is nothing to move to: only the confirm button is shown.</summary>
+    private bool HasOneChoice => _items.Count == 1 && !Selected.IsAdjustable;
+
+    /// <summary>Draws the buttons for fingers. The arrows that do nothing on this row are faint.</summary>
+    private void DrawButtons(Renderer renderer)
+    {
+        var theme = renderer.Theme;
+        var shift = new Vector2(0f, ButtonShift);
+
+        renderer.FillCircle(TouchLayout.MenuConfirm + shift, TouchLayout.MenuConfirmRadius, theme.Accent);
+        renderer.DrawTextCentered(renderer.UiFont, "OK", TouchLayout.MenuConfirm + shift, theme.Background, 1.2f);
+        if (HasOneChoice)
+        {
+            return;
+        }
+
+        var pad = TouchLayout.MenuPad + shift;
+        renderer.FillCircle(pad, TouchLayout.MenuPadRadius, theme.Panel);
+
+        var sides = Selected.IsAdjustable ? theme.Text : theme.TextDim * 0.35f;
+        DrawArrow(renderer, pad, new Vector2(0f, -1f), theme.Text);
+        DrawArrow(renderer, pad, new Vector2(0f, 1f), theme.Text);
+        DrawArrow(renderer, pad, new Vector2(-1f, 0f), sides);
+        DrawArrow(renderer, pad, new Vector2(1f, 0f), sides);
+
+        if (OnBack is not null)
+        {
+            renderer.FillCircle(TouchLayout.MenuBack + shift, TouchLayout.MenuBackRadius, theme.Panel);
+            renderer.DrawTextCentered(renderer.UiFont, "X", TouchLayout.MenuBack + shift, theme.Text);
+        }
+    }
+
+    /// <summary>Draws one arrow of the pad, as a stack of thin bars that get shorter towards the tip.</summary>
+    /// <param name="renderer">Where to draw.</param>
+    /// <param name="pad">Center of the pad.</param>
+    /// <param name="direction">Where the arrow points (one axis is 0, the other is 1 or -1).</param>
+    /// <param name="color">Color.</param>
+    private static void DrawArrow(Renderer renderer, Vector2 pad, Vector2 direction, Color color)
+    {
+        const int Length = 26;
+        const float Start = 44f;
+        for (var i = 0; i < Length; i++)
+        {
+            var center = pad + direction * (Start + i);
+            var half = Length - i;
+            if (direction.X == 0f)
+            {
+                renderer.FillRect(center.X - half, center.Y, half * 2f, 1f, color);
+            }
+            else
+            {
+                renderer.FillRect(center.X, center.Y - half, 1f, half * 2f, color);
+            }
+        }
     }
 
     /// <summary>Activates the highlighted row, unless it is disabled.</summary>
@@ -140,7 +220,10 @@ public sealed class Menu
         Selected.Activate();
     }
 
-    /// <summary>Hover highlights, wheel adjusts, click activates (or adjusts, on value rows).</summary>
+    /// <summary>
+    /// Hover highlights, wheel adjusts, click activates (or adjusts, on value rows). A finger
+    /// selects first: only a second tap on the same row does what a click does.
+    /// </summary>
     private void UpdateMouse(InputState input, AudioService audio)
     {
         var hovered = HoveredIndex(input.MousePosition);
@@ -149,10 +232,14 @@ public sealed class Menu
             return;
         }
 
-        if (input.MouseMoved && hovered != SelectedIndex)
+        if ((input.UsingTouch ? input.LeftClicked : input.MouseMoved) && hovered != SelectedIndex)
         {
             SelectedIndex = hovered;
             audio.Play(SoundCue.MenuMove);
+            if (input.UsingTouch)
+            {
+                return;
+            }
         }
 
         var item = _items[hovered];

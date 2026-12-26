@@ -20,6 +20,7 @@ public sealed class OptionsScene : Scene
     private readonly Menu _menu;
     private readonly MenuItem _controlItem;
     private readonly MenuItem _effectsItem;
+    private readonly int _colorRow;
 
     /// <summary>Builds the options menu.</summary>
     /// <param name="services">Shared game services.</param>
@@ -32,7 +33,7 @@ public sealed class OptionsScene : Scene
 
         _controlItem = new ChoiceItem<ControlScheme>(
             () => Text.Get("options.control"),
-            Enum.GetValues<ControlScheme>(),
+            services.Platform.ControlSchemes,
             () => settings.Control,
             Services.SetControl,
             FormatScheme);
@@ -63,14 +64,21 @@ public sealed class OptionsScene : Scene
                 () => Text.Get("options.sfxVolume"),
                 () => settings.SfxVolume,
                 value => Services.SetVolumes(settings.MasterVolume, settings.MusicVolume, value)))
-            .Add(_controlItem)
-            .Add(new ChoiceItem<bool>(
+            .Add(_controlItem);
+
+        if (services.Platform.HasWindow)
+        {
+            _menu.Add(new ChoiceItem<bool>(
                 () => Text.Get("options.display"),
                 OnOff,
                 () => settings.Fullscreen,
                 Services.SetFullscreen,
-                fullscreen => Text.Get(fullscreen ? "display.fullscreen" : "display.windowed")))
-            .Add(new ChoiceItem<ThemeId>(
+                fullscreen => Text.Get(fullscreen ? "display.fullscreen" : "display.windowed")));
+        }
+
+        // The preview of the parasite color is drawn next to its row, one below the theme.
+        _colorRow = services.Platform.HasWindow ? 7 : 6;
+        _menu.Add(new ChoiceItem<ThemeId>(
                 () => Text.Get("options.theme"),
                 Enum.GetValues<ThemeId>(),
                 () => settings.Theme,
@@ -101,12 +109,12 @@ public sealed class OptionsScene : Scene
         _menu.Draw(renderer);
 
         // A preview of the chosen parasite color, next to its row.
-        var preview = new Vector2(1048f, 130f + 7 * 46f + 19f);
+        var preview = new Vector2(1048f, 130f + _colorRow * 46f + 19f);
         renderer.FillCircle(preview, 16f, Services.PlayerColor);
         renderer.FillCircle(preview, 7f, Color.Lerp(Services.PlayerColor, Color.White, 0.45f));
 
         ScreenDrawing.DrawFooter(renderer, ContextHelp(), 610f);
-        ScreenDrawing.DrawFooter(renderer, Text.Get("menu.hint"));
+        ScreenDrawing.DrawFooter(renderer, Services.Hint("menu.hint"));
     }
 
     /// <summary>Explains the highlighted row when it needs explaining; otherwise the controls.</summary>
@@ -121,6 +129,7 @@ public sealed class OptionsScene : Scene
         {
             ControlScheme.Keyboard => "control.help.keyboard",
             ControlScheme.Gamepad => "control.help.gamepad",
+            ControlScheme.Touch => "control.help.touch",
             _ => "control.help.keyboardMouse",
         });
     }
@@ -132,6 +141,7 @@ public sealed class OptionsScene : Scene
         {
             ControlScheme.Keyboard => "control.keyboard",
             ControlScheme.Gamepad => "control.gamepad",
+            ControlScheme.Touch => "control.touch",
             _ => "control.keyboardMouse",
         });
 

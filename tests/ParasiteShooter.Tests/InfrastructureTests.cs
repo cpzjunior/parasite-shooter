@@ -149,8 +149,10 @@ public class JsonFileStoreTests : IDisposable
 
     private string FilePath(string name) => Path.Combine(_directory, name);
 
+    private FileSaves Storage() => new(new SaveFolder(_directory, IsTemporary: false));
+
     private JsonFileStore<GameSettings> SettingsStore() =>
-        new(FilePath("settings.json"), settings => settings.Sanitize(LanguageCatalog.Codes));
+        new(Storage(), "settings.json", settings => settings.Sanitize(LanguageCatalog.Codes));
 
     public void Dispose()
     {
@@ -224,7 +226,7 @@ public class JsonFileStoreTests : IDisposable
     [Fact]
     public void Campaign_round_trip_keeps_everything()
     {
-        var store = new JsonFileStore<CampaignProgress>(FilePath("campaign.json"), progress => progress.Sanitize());
+        var store = new JsonFileStore<CampaignProgress>(Storage(), "campaign.json", progress => progress.Sanitize());
         var campaign = new CampaignProgress { Seed = 42, Biomass = 95, BestWave = 7 };
         campaign.Conquered.Add(OrganId.Bloodstream);
         campaign.Genome.Evolve(UpgradeKind.Venom);
@@ -247,7 +249,7 @@ public class JsonFileStoreTests : IDisposable
             FilePath("campaign.json"),
             """{ "Biomass": -5, "Genome": { "Levels": { "Venom": 99 } }, "Conquered": [ "Heart", "Heart", 77 ] }""");
 
-        var campaign = new JsonFileStore<CampaignProgress>(FilePath("campaign.json"), progress => progress.Sanitize()).Load();
+        var campaign = new JsonFileStore<CampaignProgress>(Storage(), "campaign.json", progress => progress.Sanitize()).Load();
 
         Assert.Equal(0, campaign.Biomass);
         Assert.Equal(Genome.MaxLevel, campaign.Genome.LevelOf(UpgradeKind.Venom));
@@ -304,7 +306,7 @@ public class SaveFolderTests : IDisposable
     public void Without_any_place_saves_are_temporary_but_still_work()
     {
         var folder = SaveFolder.Choose(new[] { () => string.Empty }, Place("temporary"));
-        var store = new JsonFileStore<GameSettings>(folder.PathOf("settings.json"));
+        var store = new JsonFileStore<GameSettings>(new FileSaves(folder), "settings.json");
 
         store.Save(new GameSettings { MusicVolume = 10 });
 

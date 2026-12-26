@@ -40,6 +40,7 @@ What this buys:
 | `Scenes/` | One class per screen, plus effects and HUD of a run |
 | `Rendering/` | Virtual screen, camera, drawing, themes, capture |
 | `Input/`, `Audio/`, `UI/`, `Localization/`, `Settings/` | Supporting services |
+| `Platform/` | What changes between desktop, browser and Android |
 | `ParasiteGame.cs` | Composition root: creates and connects everything |
 
 ## Events: talking without knowing who listens
@@ -77,9 +78,29 @@ A controller answers one question per step: what do you want to do?
 public readonly record struct ParasiteCommand(Vector2 Move, Vector2 Aim, bool Fire);
 ```
 
-Keyboard, mouse, gamepad and autopilot return the same command. `World` applies speed limits
+Keyboard, mouse, gamepad, fingers and autopilot return the same command. `World` applies speed limits
 and rate of fire, so no device has an advantage and the autopilot cannot cheat. Controllers
 receive an `IWorldView`, a read-only interface: they can look, but not touch.
+
+## One game, several platforms
+
+`Platform/IGamePlatform.cs` lists everything that changes between systems: where the saves go,
+whether the game can quit, whether it runs in a window, which controls exist.
+Scenes ask it questions ("can I quit?") and never check which system they run on.
+
+| Project | Platform class | Saves | Left out |
+|---|---|---|---|
+| `src/ParasiteShooter` | `DesktopPlatform` | Files | — |
+| `src/ParasiteShooter.Web` | `WebPlatform` | The browser's `localStorage` | Captures, "Quit" |
+| `src/ParasiteShooter.Android` | `AndroidPlatform` | Files of the app | Captures, window options |
+
+The web and Android projects include the source files of the desktop project, instead of
+referencing a library, because each one compiles against a different MonoGame package.
+
+Touch is one more controller. `TouchStick` turns a finger into a direction and knows nothing about parasites;
+its center is wherever the thumb lands, because nobody looks at their thumb. `TouchController` uses two of
+them. Aiming with a thumb is hard, so while the right one is away it asks `AutoAim`, the same helper of the
+keyboard-only scheme: an easy way in that still rewards who learns the second stick.
 
 ## Data instead of conditions
 

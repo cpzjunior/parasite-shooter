@@ -129,6 +129,65 @@ input of an `ffmpeg` process. Things to know:
 - Stop with F3 or by closing the window. The debugger's Stop button kills the process and can
   leave a broken file.
 
+## Build the browser and Android versions
+
+Both compile the same source files as the desktop game; each project only adds an entry point
+and one platform class. They are not in the solution, because they need extra tools and the
+desktop game does not.
+
+### Browser
+
+**Uses:** the project `src/ParasiteShooter.Web`, .NET compiled to WebAssembly, and a preview of
+MonoGame, the first with web support.
+
+**Install**, only once (`dotnet-serve` is a small web server for testing):
+
+```bash
+dotnet workload restore src/ParasiteShooter.Web/ParasiteShooter.Web.csproj
+dotnet tool install -g dotnet-serve
+```
+
+**Build and test:**
+
+```bash
+dotnet publish src/ParasiteShooter.Web -c Release -o artifacts/web
+dotnet serve -d artifacts/web/wwwroot -p 8080
+```
+
+Open `http://localhost:8080`. Opening `index.html` from the disk does not work. To publish, send
+the content of `artifacts/web/wwwroot` to itch.io or GitHub Pages as it is. Saves stay in the
+player's browser.
+
+### Android
+
+**Uses:** the project `src/ParasiteShooter.Android`, the stable MonoGame, the Android SDK and a JDK.
+Visual Studio is not required.
+
+**Install**, only once. The second command downloads the Android SDK and the JDK to `C:\android`
+and accepts the Android licenses; the last two tell the build where they are. On Linux and macOS,
+change the folders and set the two variables in your shell.
+
+```powershell
+dotnet workload install android
+dotnet build src/ParasiteShooter.Android -t:InstallAndroidDependencies -f net10.0-android "-p:AndroidSdkDirectory=C:\android\sdk" "-p:JavaSdkDirectory=C:\android\jdk" -p:AcceptAndroidSDKLicenses=True
+[Environment]::SetEnvironmentVariable('ANDROID_HOME', 'C:\android\sdk', 'User')
+[Environment]::SetEnvironmentVariable('JAVA_HOME', 'C:\android\jdk', 'User')
+```
+
+Open a new terminal afterwards. If you use Visual Studio, its ".NET Multi-platform App UI
+development" workload replaces this step.
+
+**Build and test**, with a phone connected (USB debugging on) or an emulator open:
+
+```bash
+dotnet build src/ParasiteShooter.Android -t:Run
+```
+
+To get an `.apk` to copy to the phone, use `./scripts/publish.ps1 -Android`
+([Publish a release](#publish-a-release)).
+
+To support another system, implement `Platform/IGamePlatform.cs` in a new project like these.
+
 ## Publish a release
 
 `scripts/publish.ps1` builds the packages players download. It runs on PowerShell 7.4+
@@ -147,8 +206,9 @@ debug keys (F9/F10). Windows packages are `.zip`; Linux and macOS ones are `.tar
 keeps the permission to run the game. The macOS build is not notarized by Apple, so on the
 first launch the player has to allow it in the system's privacy and security settings.
 
-The script comes from the skill and finds the project, the name and the version by itself. Its
-`-Web` and `-Android` switches need a project for that platform, which this game does not have
-yet.
+The script comes from the skill and finds the project, the name and the version by itself.
+`-Web` adds the browser version as a `.zip` and `-Android` adds an `.apk`, signed with the
+debug key of the computer that builds it: a phone only updates the game if the new `.apk` has
+the same key.
 
 Previous: [2. The life of a frame and the simulation](../02-simulation/README.md) · Next: [4. Campaign design](../04-campaign/README.md)

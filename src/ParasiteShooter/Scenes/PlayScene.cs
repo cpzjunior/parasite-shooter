@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Microsoft.Xna.Framework;
 using ParasiteShooter.Audio;
 using ParasiteShooter.Core;
@@ -103,9 +104,9 @@ public sealed class PlayScene : Scene
             return;
         }
 
-        if (Input.Pause)
+        if (Input.Pause || PauseButtonTapped())
         {
-            SetPaused(true);
+            Pause();
             return;
         }
 
@@ -133,6 +134,11 @@ public sealed class PlayScene : Scene
         if (_hintTimer > 0f)
         {
             DrawHint(renderer);
+        }
+
+        if (!_paused && _upgradeMenu is null && _ending is null)
+        {
+            DrawTouchControls(renderer);
         }
 
         if (_paused)
@@ -204,6 +210,50 @@ public sealed class PlayScene : Scene
         _upgradeMenu.Update(Input, Services.Audio);
     }
 
+    /// <summary>Opens the pause menu, unless there is nothing to pause: an ending or a choice of upgrades.</summary>
+    public void Pause()
+    {
+        if (_paused || _ending is not null || _waves is { IsWaiting: true })
+        {
+            return;
+        }
+
+        _pauseMenu.Select(0);
+        SetPaused(true);
+    }
+
+    /// <summary>True on the frame a finger taps the pause button.</summary>
+    private bool PauseButtonTapped() => Input.Touches.Any(touch => touch.Started && TouchLayout.IsOnPause(touch.Position));
+
+    /// <summary>The pause button and, when thumbs drive the parasite, the two sticks.</summary>
+    private void DrawTouchControls(Renderer renderer)
+    {
+        if (_controller is TouchController fingers)
+        {
+            DrawStick(renderer, fingers.Move, TouchLayout.MoveHome, Services.PlayerColor);
+            DrawStick(renderer, fingers.Aim, TouchLayout.AimHome, new Color(190, 130, 255));
+        }
+        else if (!Input.UsingTouch)
+        {
+            return;
+        }
+
+        var theme = renderer.Theme;
+        renderer.FillCircle(TouchLayout.Pause, TouchLayout.PauseRadius, theme.Panel * 0.85f);
+        renderer.FillRect(TouchLayout.Pause.X - 10f, TouchLayout.Pause.Y - 11f, 7f, 22f, theme.Text);
+        renderer.FillRect(TouchLayout.Pause.X + 3f, TouchLayout.Pause.Y - 11f, 7f, 22f, theme.Text);
+    }
+
+    /// <summary>A stick, faint: a reminder over the organ. It gets stronger while it is held.</summary>
+    private static void DrawStick(Renderer renderer, TouchStick stick, Vector2 home, Color color)
+    {
+        var center = stick.IsHeld ? stick.Center : home;
+        var opacity = stick.IsHeld ? 0.5f : 0.28f;
+        renderer.FillCircle(center, TouchStick.Radius, Color.Black * (opacity * 0.4f));
+        renderer.DrawArc(center, TouchStick.Radius, 1f, 4f, Color.White * opacity);
+        renderer.FillCircle(stick.IsHeld ? stick.Finger : center, 26f, color * opacity);
+    }
+
     /// <summary>Opens or closes the pause menu.</summary>
     private void SetPaused(bool paused)
     {
@@ -230,6 +280,7 @@ public sealed class PlayScene : Scene
         {
             ControlScheme.Keyboard => "control.help.keyboard",
             ControlScheme.Gamepad => "control.help.gamepad",
+            ControlScheme.Touch => "control.help.touch",
             _ => "control.help.keyboardMouse",
         });
         renderer.DrawFitted(renderer.UiFont, objective, new Vector2(640f, 602f), 970f, renderer.Theme.Accent * opacity, scale: 0.7f);

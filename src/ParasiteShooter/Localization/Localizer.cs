@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text.Json;
+using ParasiteShooter.Settings;
 
 namespace ParasiteShooter.Localization;
 
@@ -75,7 +76,7 @@ public sealed class Localizer
     /// <summary>Reads a flat JSON object of key → text.</summary>
     /// <param name="stream">JSON content.</param>
     public static IReadOnlyDictionary<string, string> ParseTable(Stream stream) =>
-        JsonSerializer.Deserialize<Dictionary<string, string>>(stream)
+        JsonSerializer.Deserialize(stream, GameJson.Default.DictionaryStringString)
         ?? new Dictionary<string, string>();
 
     /// <summary>Looks a key up in one language table.</summary>

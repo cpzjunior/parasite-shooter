@@ -68,8 +68,16 @@ Click an image to open the video.
 
 ## Requirements
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/download)
-- Windows, Linux or macOS (MonoGame DesktopGL)
+The desktop game only needs the [.NET 10 SDK](https://dotnet.microsoft.com/download). The other
+versions are optional:
+
+| Version | Project | MonoGame | Install besides .NET |
+|---|---|---|---|
+| Desktop (Windows, Linux, macOS) | `src/ParasiteShooter` | DesktopGL 3.8.6.1 | Nothing |
+| Browser | `src/ParasiteShooter.Web` | WebGL2 3.8.7-preview.1 (a preview) | `wasm-tools` workload |
+| Android 9 or newer | `src/ParasiteShooter.Android` | Android 3.8.6.1 | `android` workload, Android SDK and a JDK |
+
+The commands are in [Build the browser and Android versions](docs/03-how-to/README.md#build-the-browser-and-android-versions).
 
 ## Run
 
@@ -81,13 +89,13 @@ dotnet test
 
 ## How to play
 
-| | Keyboard + mouse | Keyboard only | Gamepad |
-|---|---|---|---|
-| Move | WASD or arrows | WASD or arrows | Left stick |
-| Aim | Mouse | Automatic | Right stick |
-| Shoot | Left button or Space | Automatic | Push the right stick |
-| Menus | Arrows, Enter, Esc or mouse | Arrows, Enter, Esc | D-pad, A, B |
-| Pause | Esc or P | Esc or P | Start |
+| | Keyboard + mouse | Keyboard only | Gamepad | Touch |
+|---|---|---|---|---|
+| Move | WASD or arrows | WASD or arrows | Left stick | Left thumb, anywhere on the left half |
+| Aim | Mouse | Automatic | Right stick | Automatic, or the right thumb on the right half |
+| Shoot | Left button or Space | Automatic | Push the right stick | Automatic, or while the right thumb pushes |
+| Menus | Arrows, Enter, Esc or mouse | Arrows, Enter, Esc | D-pad, A, B | Buttons on the screen, or two taps on the row |
+| Pause | Esc or P | Esc or P | Start | Button at the top |
 
 | Key | Action |
 |---|---|

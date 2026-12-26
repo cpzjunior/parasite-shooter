@@ -56,7 +56,7 @@ public sealed class EvolutionScene : Scene
             ScreenDrawing.DrawFooter(renderer, Text.Get($"upgrade.{Kinds[_menu.SelectedIndex]}.help"), 595f);
         }
 
-        ScreenDrawing.DrawFooter(renderer, Text.Get("menu.hint"));
+        ScreenDrawing.DrawFooter(renderer, Services.Hint("menu.hint"));
     }
 
     /// <summary>Level and price of the next one.</summary>

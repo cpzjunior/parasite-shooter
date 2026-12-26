@@ -1,45 +1,41 @@
 using System;
 using System.IO;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 
 namespace ParasiteShooter.Settings;
 
 /// <summary>
-/// Loads and saves one object as a JSON file (see <see cref="SaveFolder"/>). Used for both the
-/// settings and the campaign. A missing or broken file never stops the game: it just
+/// Loads and saves one object as JSON (see <see cref="ISaveStorage"/>). Used for the
+/// settings and the campaign. A missing or broken save never stops the game: it just
 /// falls back to a fresh object.
 /// </summary>
-/// <typeparam name="T">Type to persist; needs a parameterless constructor.</typeparam>
+/// <typeparam name="T">Type to persist; needs a parameterless constructor and a line in <c>GameJson</c>.</typeparam>
 public sealed class JsonFileStore<T>
     where T : class, new()
 {
-    private static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        WriteIndented = true,
-        Converters = { new JsonStringEnumConverter() },
-    };
-
-    private readonly string _path;
+    private readonly ISaveStorage _storage;
+    private readonly string _name;
     private readonly Action<T>? _sanitize;
 
-    /// <summary>Creates a store for a file.</summary>
-    /// <param name="path">Full path of the JSON file.</param>
+    /// <summary>Creates a store for one save.</summary>
+    /// <param name="storage">Where the saves are kept.</param>
+    /// <param name="name">Name of the save, e.g. "settings.json".</param>
     /// <param name="sanitize">Optional fix-up applied after loading (clamping values, etc.).</param>
-    public JsonFileStore(string path, Action<T>? sanitize = null)
+    public JsonFileStore(ISaveStorage storage, string name, Action<T>? sanitize = null)
     {
-        _path = path;
+        _storage = storage;
+        _name = name;
         _sanitize = sanitize;
     }
 
-    /// <summary>Reads the file, or returns a new object if it is missing or invalid.</summary>
+    /// <summary>Reads the save, or returns a new object if it is missing or invalid.</summary>
     public T Load()
     {
         T value;
         try
         {
-            value = File.Exists(_path)
-                ? JsonSerializer.Deserialize<T>(File.ReadAllText(_path), JsonOptions) ?? new T()
+            value = _storage.Read(_name) is { } json
+                ? (T?)JsonSerializer.Deserialize(json, typeof(T), GameJson.Default) ?? new T()
                 : new T();
         }
         catch (Exception exception) when (exception is IOException or JsonException or UnauthorizedAccessException)
@@ -57,13 +53,7 @@ public sealed class JsonFileStore<T>
     {
         try
         {
-            var directory = Path.GetDirectoryName(_path);
-            if (!string.IsNullOrEmpty(directory))
-            {
-                Directory.CreateDirectory(directory);
-            }
-
-            File.WriteAllText(_path, JsonSerializer.Serialize(value, JsonOptions));
+            _storage.Write(_name, JsonSerializer.Serialize(value, typeof(T), GameJson.Default));
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {

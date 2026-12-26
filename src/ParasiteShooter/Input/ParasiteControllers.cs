@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 using ParasiteShooter.Core;
 using ParasiteShooter.Core.Controllers;
@@ -19,6 +21,7 @@ public static class ParasiteControllerFactory
     {
         ControlScheme.Keyboard => new KeyboardController(input),
         ControlScheme.Gamepad => new GamePadController(input),
+        ControlScheme.Touch => new TouchController(input),
         _ => new KeyboardMouseController(input, camera),
     };
 }
@@ -132,5 +135,52 @@ public sealed class GamePadController : IParasiteController
 
         // Rescaled so movement starts smoothly right after the dead zone.
         return stick / length * MathF.Min(1f, (length - DeadZone) / (1f - DeadZone));
+    }
+}
+
+/// <summary>
+/// Two floating sticks. The left thumb steers; the right one aims and shoots while it pushes. With
+/// no thumb on the right, aiming and shooting are automatic, as in the keyboard-only scheme, so
+/// a new player only needs to steer. A right thumb that rests without pushing saves venom.
+/// </summary>
+public sealed class TouchController : IParasiteController
+{
+    private readonly TriggerRhythm _trigger = new();
+    private readonly InputState _input;
+
+    /// <summary>Creates the controller.</summary>
+    /// <param name="input">Shared input snapshot.</param>
+    public TouchController(InputState input)
+    {
+        _input = input;
+    }
+
+    /// <summary>The stick that steers, which is also drawn.</summary>
+    public TouchStick Move { get; } = new(TouchLayout.IsOnMoveSide);
+
+    /// <summary>The stick that aims, which is also drawn.</summary>
+    public TouchStick Aim { get; } = new(TouchLayout.IsOnAimSide);
+
+    /// <inheritdoc />
+    public ParasiteCommand GetCommand(IWorldView world, float deltaSeconds) => Read(world, _input.Touches);
+
+    /// <summary>Reads the fingers of one frame.</summary>
+    /// <param name="world">The run.</param>
+    /// <param name="touches">Fingers currently on the screen.</param>
+    internal ParasiteCommand Read(IWorldView world, IReadOnlyList<TouchPoint> touches)
+    {
+        var move = Move.Read(touches);
+        var aim = Aim.Read(touches);
+        var isRested = _trigger.ShouldFire(world.Parasite);
+        if (Aim.IsHeld)
+        {
+            return new ParasiteCommand(new NVector2(move.X, move.Y), new NVector2(aim.X, aim.Y), aim != Vector2.Zero);
+        }
+
+        var target = AutoAim.FindTarget(world);
+        return new ParasiteCommand(
+            new NVector2(move.X, move.Y),
+            target is null ? NVector2.Zero : target.Position - world.Parasite.Position,
+            isRested && target is not null);
     }
 }

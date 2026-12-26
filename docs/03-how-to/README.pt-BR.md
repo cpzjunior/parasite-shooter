@@ -131,6 +131,65 @@ renderer. O gravador o copia com `GetData` e escreve os pixels crus na entrada d
 - Pare com F3 ou fechando a janela. O botão Stop do depurador mata o processo e pode deixar
   um arquivo corrompido.
 
+## Gerar as versões de navegador e Android
+
+As duas compilam os mesmos arquivos do jogo de desktop; cada projeto só acrescenta um ponto de
+entrada e uma classe de plataforma. Elas não estão na solution, porque precisam de ferramentas
+extras e o jogo de desktop não.
+
+### Navegador
+
+**Usa:** o projeto `src/ParasiteShooter.Web`, o .NET compilado para WebAssembly e uma prévia do
+MonoGame, a primeira com suporte à web.
+
+**Instale**, só uma vez (o `dotnet-serve` é um pequeno servidor web para testar):
+
+```bash
+dotnet workload restore src/ParasiteShooter.Web/ParasiteShooter.Web.csproj
+dotnet tool install -g dotnet-serve
+```
+
+**Gere e teste:**
+
+```bash
+dotnet publish src/ParasiteShooter.Web -c Release -o artifacts/web
+dotnet serve -d artifacts/web/wwwroot -p 8080
+```
+
+Abra `http://localhost:8080`. Abrir o `index.html` direto do disco não funciona. Para publicar,
+envie o conteúdo de `artifacts/web/wwwroot` para o itch.io ou o GitHub Pages como está. Os saves
+ficam no navegador do jogador.
+
+### Android
+
+**Usa:** o projeto `src/ParasiteShooter.Android`, o MonoGame estável, o Android SDK e um JDK. O Visual
+Studio não é necessário.
+
+**Instale**, só uma vez. O segundo comando baixa o Android SDK e o JDK para `C:\android` e aceita
+as licenças do Android; os dois últimos dizem ao build onde eles estão. No Linux e no macOS, troque
+as pastas e defina as duas variáveis no seu shell.
+
+```powershell
+dotnet workload install android
+dotnet build src/ParasiteShooter.Android -t:InstallAndroidDependencies -f net10.0-android "-p:AndroidSdkDirectory=C:\android\sdk" "-p:JavaSdkDirectory=C:\android\jdk" -p:AcceptAndroidSDKLicenses=True
+[Environment]::SetEnvironmentVariable('ANDROID_HOME', 'C:\android\sdk', 'User')
+[Environment]::SetEnvironmentVariable('JAVA_HOME', 'C:\android\jdk', 'User')
+```
+
+Depois, abra um novo terminal. Se você usa o Visual Studio, a carga de trabalho "Desenvolvimento de
+interface do usuário de aplicativo multiplataforma do .NET" substitui este passo.
+
+**Gere e teste**, com um celular conectado (depuração USB ligada) ou um emulador aberto:
+
+```bash
+dotnet build src/ParasiteShooter.Android -t:Run
+```
+
+Para ter um `.apk` e copiar para o celular, use `./scripts/publish.ps1 -Android`
+([Publicar uma release](#publicar-uma-release)).
+
+Para atender outro sistema, implemente `Platform/IGamePlatform.cs` em um projeto como esses.
+
 ## Publicar uma release
 
 `scripts/publish.ps1` gera os pacotes que os jogadores baixam. Ele roda no PowerShell 7.4+
@@ -150,7 +209,8 @@ que guarda a permissão de executar o jogo. O build de macOS não é notarizado 
 na primeira abertura o jogador precisa autorizá-lo nos ajustes de privacidade e segurança do
 sistema.
 
-O script vem da skill e encontra sozinho o projeto, o nome e a versão. As opções `-Web` e
-`-Android` exigem um projeto para a plataforma, que este jogo ainda não tem.
+O script vem da skill e encontra sozinho o projeto, o nome e a versão. `-Web` acrescenta a
+versão de navegador em `.zip` e `-Android` acrescenta um `.apk`, assinado com a chave de debug
+do computador que o gera: o celular só atualiza o jogo se o `.apk` novo tiver a mesma chave.
 
 Anterior: [2. A vida de um frame e a simulação](../02-simulation/README.pt-BR.md) · Próximo: [4. Design da campanha](../04-campaign/README.pt-BR.md)

@@ -53,6 +53,6 @@ public sealed class BriefingScene : Scene
         y += 32f;
         renderer.DrawWrapped(font, Text.Get($"organ.{_organ}.science"), 640f, y, 1000f, theme.TextDim, 0.75f);
 
-        ScreenDrawing.DrawFooter(renderer, Text.Get("briefing.continue"));
+        ScreenDrawing.DrawFooter(renderer, Services.Hint("briefing.continue"));
     }
 }

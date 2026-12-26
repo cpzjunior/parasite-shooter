@@ -30,6 +30,6 @@ public sealed class EndingScene : Scene
         renderer.DrawFitted(renderer.TitleFont, Text.Get("ending.title"), new Vector2(640f, 130f), 1200f, Services.PlayerColor, scale: 0.9f);
         renderer.DrawWrapped(renderer.UiFont, Text.Get("ending.text"), 640f, 270f, 960f, renderer.Theme.Text, 0.9f);
         renderer.DrawWrapped(renderer.UiFont, Text.Get("ending.next"), 640f, 520f, 960f, renderer.Theme.Accent, 0.8f);
-        ScreenDrawing.DrawFooter(renderer, Text.Get("briefing.continue"));
+        ScreenDrawing.DrawFooter(renderer, Services.Hint("briefing.continue"));
     }
 }

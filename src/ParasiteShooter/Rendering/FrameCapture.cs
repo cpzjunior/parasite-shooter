@@ -90,19 +90,6 @@ public static class Screenshot
     }
 }
 
-/// <summary>Outcome of <see cref="VideoRecorder.TryStart"/>.</summary>
-public enum RecordingStart
-{
-    /// <summary>ffmpeg is running and waiting for frames.</summary>
-    Started,
-
-    /// <summary>ffmpeg is not installed or not on the PATH.</summary>
-    FfmpegNotFound,
-
-    /// <summary>Any other problem, such as a folder that cannot be written.</summary>
-    Failed,
-}
-
 /// <summary>
 /// Records the virtual screen to an MP4 file by sending raw frames to an external
 /// <c>ffmpeg</c> process, which encodes them to H.264.
@@ -303,4 +290,42 @@ public sealed class VideoRecorder : IDisposable
 
     /// <summary>Stops a recording in progress, so closing the game still leaves a playable file.</summary>
     public void Dispose() => Stop();
+}
+
+/// <summary>Capture on desktop: PNG files and an external ffmpeg, in the user's own folders.</summary>
+public sealed class DesktopCapture : IFrameCapture
+{
+    private readonly VideoRecorder _recorder;
+    private readonly string _screenshotFolder = CaptureFiles.ScreenshotFolder();
+    private readonly string _videoFolder = CaptureFiles.VideoFolder();
+
+    /// <summary>Prepares the capture; no file is created yet.</summary>
+    /// <param name="width">Frame width (must be even for H.264).</param>
+    /// <param name="height">Frame height (must be even for H.264).</param>
+    /// <param name="framesPerSecond">Frame rate of the videos.</param>
+    public DesktopCapture(int width, int height, int framesPerSecond)
+    {
+        _recorder = new VideoRecorder(width, height, framesPerSecond);
+    }
+
+    /// <inheritdoc />
+    public bool IsRecording => _recorder.IsRecording;
+
+    /// <inheritdoc />
+    public TimeSpan Elapsed => _recorder.Elapsed;
+
+    /// <inheritdoc />
+    public bool SaveScreenshot(Renderer renderer) => Screenshot.Save(renderer, _screenshotFolder) is not null;
+
+    /// <inheritdoc />
+    public RecordingStart TryStartRecording() => _recorder.TryStart(_videoFolder);
+
+    /// <inheritdoc />
+    public bool WriteFrame(Renderer renderer) => _recorder.WriteFrame(renderer);
+
+    /// <inheritdoc />
+    public bool StopRecording() => _recorder.Stop();
+
+    /// <inheritdoc />
+    public void Dispose() => _recorder.Dispose();
 }

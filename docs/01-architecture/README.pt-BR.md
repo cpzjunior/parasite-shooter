@@ -40,6 +40,7 @@ O que isso traz:
 | `Scenes/` | Uma classe por tela, mais os efeitos e o HUD da partida |
 | `Rendering/` | Tela virtual, câmera, desenho, temas, captura |
 | `Input/`, `Audio/`, `UI/`, `Localization/`, `Settings/` | Serviços de apoio |
+| `Platform/` | O que muda entre desktop, navegador e Android |
 | `ParasiteGame.cs` | Raiz de composição: cria e conecta tudo |
 
 ## Eventos: falar sem saber quem ouve
@@ -78,10 +79,30 @@ Um controle responde a uma pergunta por passo: o que você quer fazer?
 public readonly record struct ParasiteCommand(Vector2 Move, Vector2 Aim, bool Fire);
 ```
 
-Teclado, mouse, gamepad e piloto automático devolvem o mesmo comando. `World` aplica os
+Teclado, mouse, gamepad, dedos e piloto automático devolvem o mesmo comando. `World` aplica os
 limites de velocidade e de cadência, então nenhum dispositivo leva vantagem e o piloto
 automático não consegue trapacear. Os controles recebem um `IWorldView`, uma interface
 somente leitura: podem olhar, mas não mexer.
+
+## Um jogo, várias plataformas
+
+`Platform/IGamePlatform.cs` lista tudo o que muda entre os sistemas: onde ficam os saves, se o
+jogo pode fechar, se ele roda em uma janela, quais controles existem. As cenas fazem
+perguntas ("posso sair?") e nunca verificam em que sistema estão.
+
+| Projeto | Classe de plataforma | Saves | Fica de fora |
+|---|---|---|---|
+| `src/ParasiteShooter` | `DesktopPlatform` | Arquivos | — |
+| `src/ParasiteShooter.Web` | `WebPlatform` | `localStorage` do navegador | Capturas, "Sair" |
+| `src/ParasiteShooter.Android` | `AndroidPlatform` | Arquivos do aplicativo | Capturas, opções de janela |
+
+Os projetos web e Android incluem os arquivos do projeto de desktop, em vez de referenciar uma
+biblioteca, porque cada um compila com um pacote diferente do MonoGame.
+
+O toque é mais um controle. `TouchStick` transforma um dedo em direção e não sabe nada de parasitas; o centro
+dele é onde o polegar encosta, porque ninguém olha para o polegar. `TouchController` usa dois deles. Mirar
+com o polegar é difícil, então, enquanto o direito está fora da tela, ele consulta `AutoAim`, o mesmo
+auxiliar do esquema só teclado: uma entrada fácil que ainda recompensa quem aprende o segundo direcional.
 
 ## Dados em vez de condições
 

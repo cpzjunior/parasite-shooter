@@ -15,6 +15,9 @@ public enum ControlScheme
 
     /// <summary>Left stick moves, right stick aims and shoots.</summary>
     Gamepad,
+
+    /// <summary>One thumb steers, the other aims; without the second one, aiming is automatic.</summary>
+    Touch,
 }
 
 /// <summary>Color scheme of the whole game. The actual colors live in <c>Rendering/Themes.cs</c>.</summary>

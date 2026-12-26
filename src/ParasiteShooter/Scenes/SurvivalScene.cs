@@ -48,6 +48,6 @@ public sealed class SurvivalScene : Scene
         renderer.DrawText(renderer.UiFont, Text.Format("survival.best", Services.Campaign.BestWave), new Vector2(640f, 262f), renderer.Theme.Accent, TextAlign.Center, 0.9f);
         _menu.Draw(renderer);
         renderer.DrawWrapped(renderer.UiFont, Text.Get($"organ.{_organ}.rule"), 640f, 550f, 1000f, renderer.Theme.TextDim, 0.75f);
-        ScreenDrawing.DrawFooter(renderer, Text.Get("menu.hint"));
+        ScreenDrawing.DrawFooter(renderer, Services.Hint("menu.hint"));
     }
 }

@@ -424,3 +424,6 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+
+# Content that the web project builds from src/ParasiteShooter/Content
+src/ParasiteShooter.Web/wwwroot/Content/

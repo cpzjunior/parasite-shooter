@@ -13,7 +13,7 @@
     <AssemblyName>ParasiteShooter</AssemblyName>
 
     <!-- Release version: stamped into the .exe/.dll metadata. Keep it in sync with GameInfo.Version. -->
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <Product>Parasite Shooter</Product>
 
     <!--

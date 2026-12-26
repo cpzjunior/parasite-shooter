@@ -71,8 +71,16 @@ Clique em uma imagem para abrir o vídeo.
 
 ## Requisitos
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/download)
-- Windows, Linux ou macOS (MonoGame DesktopGL)
+O jogo de desktop só precisa do [.NET 10 SDK](https://dotnet.microsoft.com/download). As outras
+versões são opcionais:
+
+| Versão | Projeto | MonoGame | O que instalar além do .NET |
+|---|---|---|---|
+| Desktop (Windows, Linux, macOS) | `src/ParasiteShooter` | DesktopGL 3.8.6.1 | Nada |
+| Navegador | `src/ParasiteShooter.Web` | WebGL2 3.8.7-preview.1 (uma prévia) | Workload `wasm-tools` |
+| Android 9 ou mais novo | `src/ParasiteShooter.Android` | Android 3.8.6.1 | Workload `android`, Android SDK e um JDK |
+
+Os comandos estão em [Gerar as versões de navegador e Android](docs/03-how-to/README.pt-BR.md#gerar-as-versões-de-navegador-e-android).
 
 ## Executar
 
@@ -84,13 +92,13 @@ dotnet test
 
 ## Como jogar
 
-| | Teclado + mouse | Só teclado | Gamepad |
-|---|---|---|---|
-| Mover | WASD ou setas | WASD ou setas | Analógico esquerdo |
-| Mirar | Mouse | Automático | Analógico direito |
-| Atirar | Botão esquerdo ou Espaço | Automático | Empurre o analógico direito |
-| Menus | Setas, Enter, Esc ou mouse | Setas, Enter, Esc | Direcional, A, B |
-| Pausa | Esc ou P | Esc ou P | Start |
+| | Teclado + mouse | Só teclado | Gamepad | Toque |
+|---|---|---|---|---|
+| Mover | WASD ou setas | WASD ou setas | Analógico esquerdo | Polegar esquerdo, em qualquer ponto da metade esquerda |
+| Mirar | Mouse | Automático | Analógico direito | Automático, ou o polegar direito na metade direita |
+| Atirar | Botão esquerdo ou Espaço | Automático | Empurre o analógico direito | Automático, ou enquanto o polegar direito empurra |
+| Menus | Setas, Enter, Esc ou mouse | Setas, Enter, Esc | Direcional, A, B | Botões na tela, ou dois toques na linha |
+| Pausa | Esc ou P | Esc ou P | Start | Botão no alto |
 
 | Tecla | Ação |
 |---|---|

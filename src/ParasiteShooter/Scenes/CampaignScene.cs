@@ -68,7 +68,7 @@ public sealed class CampaignScene : Scene
 
         _menu.Draw(renderer);
         renderer.DrawWrapped(renderer.UiFont, Help(), 640f, 580f, 1050f, renderer.Theme.TextDim, 0.75f);
-        ScreenDrawing.DrawFooter(renderer, Text.Get("menu.hint"));
+        ScreenDrawing.DrawFooter(renderer, Services.Hint("menu.hint"));
     }
 
     /// <summary>Explains the highlighted row.</summary>

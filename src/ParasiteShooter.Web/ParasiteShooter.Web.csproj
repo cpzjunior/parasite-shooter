@@ -1,0 +1,53 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+
+  <!--
+    The browser version: the same source files as the desktop game, plus a small platform class.
+    It is not in the solution because it needs an extra install:
+    dotnet workload restore src/ParasiteShooter.Web/ParasiteShooter.Web.csproj
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
+    <RootNamespace>ParasiteShooter.Browser</RootNamespace>
+    <WasmBuildNative>true</WasmBuildNative>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+    <!-- IL2104: MonoGame's own library has trimming warnings; the game's code must stay free of them. -->
+    <NoWarn>$(NoWarn);IL2104</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\ParasiteShooter\**\*.cs" LinkBase="Game"
+             Exclude="..\ParasiteShooter\bin\**;..\ParasiteShooter\obj\**;..\ParasiteShooter\Program.cs;..\ParasiteShooter\Platform\DesktopPlatform.cs;..\ParasiteShooter\Rendering\FrameCapture.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The web platform only exists in the 3.8.7 preview; the other versions stay on the stable release. -->
+    <PackageReference Include="MonoGame.Framework.Native" Version="3.8.7-preview.1" />
+    <PackageReference Include="MonoGame.Runtime.Browser.WebGL2" Version="3.8.7-preview.1" />
+  </ItemGroup>
+
+  <!--
+    Puts the compiled fonts and the translations in wwwroot/Content (ignored by git), from where the
+    page downloads them before the game starts. The fonts are plain images, so the files made for
+    desktop OpenGL also work here.
+  -->
+  <Target Name="BuildGameContent" AfterTargets="BeforeBuild" Condition="'$(DesignTimeBuild)' != 'true'">
+    <PropertyGroup>
+      <GameContent>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '..', 'ParasiteShooter', 'Content'))</GameContent>
+      <WebContent>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', 'wwwroot', 'Content'))</WebContent>
+      <ContentObj>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', 'obj', 'Content'))</ContentObj>
+    </PropertyGroup>
+    <Exec Command="dotnet tool restore" WorkingDirectory="$(GameContent)" StandardOutputImportance="low" />
+    <Exec Command="dotnet mgcb /@:Content.mgcb /platform:DesktopGL &quot;/outputDir:$(WebContent.TrimEnd('\/'))&quot; &quot;/intermediateDir:$(ContentObj.TrimEnd('\/'))&quot; /quiet" WorkingDirectory="$(GameContent)" />
+    <ItemGroup>
+      <GameLanguage Include="$(GameContent)Lang\*.json" />
+    </ItemGroup>
+    <Copy SourceFiles="@(GameLanguage)" DestinationFolder="$(WebContent)Lang" SkipUnchangedFiles="true" />
+    <ItemGroup>
+      <Content Remove="wwwroot\Content\**" />
+      <Content Include="wwwroot\Content\**" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+
+</Project>
